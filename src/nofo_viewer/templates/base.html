@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}NOFO Viewer{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='uswds/uswds.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  </head>
+
+  <body>
+    <script src="{{ url_for('static', filename='uswds/uswds-init.js') }}"></script>
+
+    <a class="usa-skipnav" href="#main-content">Skip to main content</a>
+
+    <header class="usa-header usa-header--basic">
+      <div class="usa-nav-container">
+        <div class="usa-navbar">
+          <div class="usa-logo" id="basic-logo">
+            <em class="usa-logo__text">
+              <a href="{{ url_for('routes.index') }}" title="Home">NOFO Viewer</a>
+            </em>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="usa-section">
+      <div class="grid-container">
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="usa-alert usa-alert--info">
+              <div class="usa-alert__body">
+                {% for msg in messages %}
+                  <p class="usa-alert__text">{{ msg }}</p>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='uswds/uswds.js') }}"></script>
+  </body>
+</html>

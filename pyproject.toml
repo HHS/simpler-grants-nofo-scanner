@@ -1,0 +1,21 @@
+[tool.poetry]
+name = "nofo-viewer"
+version = "0.1.0"
+description = "Minimal Flask NOFO JSON viewer with USWDS styling"
+authors = ["Paul <paul@p.craig@bloomworks.digital>"]
+readme = "README.md"
+packages = [{ include = "nofo_viewer", from = "src" }]
+
+[tool.poetry.dependencies]
+python = "^3.14"
+flask = "^3.1.2"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^9.0.2"
+
+[tool.poetry.scripts]
+nofo-viewer = "nofo_viewer.app:main"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

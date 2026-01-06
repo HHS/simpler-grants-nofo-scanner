@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}NOFO Viewer{% endblock %}
+
+{% block content %}
+  <h1 class="usa-heading-xl">View a NOFO</h1>
+
+  <div class="grid-row grid-gap">
+    <div class="tablet:grid-col-6">
+      <h2 class="usa-heading-md">Look up by NOFO number</h2>
+      <form class="usa-form" method="post" action="{{ url_for('routes.lookup') }}">
+        <label class="usa-label" for="nofo-number">NOFO number</label>
+        <input class="usa-input" id="nofo-number" name="nofo_number" type="text" placeholder="RFA-JG-26-034">
+        <button class="usa-button" type="submit">Look up</button>
+        <p class="usa-hint">This is stubbed for now.</p>
+      </form>
+    </div>
+
+    <div class="tablet:grid-col-6">
+      <h2 class="usa-heading-md">Upload a NOFO JSON file</h2>
+      <form class="usa-form" method="post" action="{{ url_for('routes.upload') }}" enctype="multipart/form-data">
+        <label class="usa-label" for="nofo-json">NOFO JSON</label>
+        <input class="usa-file-input" id="nofo-json" name="nofo_json" type="file" accept="application/json,.json">
+        <button class="usa-button" type="submit">Upload and view</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

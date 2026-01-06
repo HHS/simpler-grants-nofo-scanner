@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ nofo.title }}{% endblock %}
+
+{% block content %}
+  <h1 class="usa-heading-xl">{{ nofo.title }}</h1>
+
+  <p class="usa-intro">
+    <strong>{{ nofo.opdiv }}</strong>{% if nofo.agency %} — {{ nofo.agency }}{% endif %}
+  </p>
+
+  {% if nofo.tagline %}
+    <p>{{ nofo.tagline }}</p>
+  {% endif %}
+
+  <dl class="usa-description-list">
+    <div class="usa-description-list__row">
+      <dt class="usa-description-list__term">Opportunity number</dt>
+      <dd class="usa-description-list__definition">{{ nofo.number }}</dd>
+    </div>
+    {% if nofo.application_deadline %}
+      <div class="usa-description-list__row">
+        <dt class="usa-description-list__term">Application deadline</dt>
+        <dd class="usa-description-list__definition">{{ nofo.application_deadline }}</dd>
+      </div>
+    {% endif %}
+  </dl>
+
+  <hr class="usa-divider">
+
+  {% for section in sections %}
+    <section id="{{ section.html_id }}">
+      <h2 class="usa-heading-lg">{{ section.name }}</h2>
+
+      {% for sub in section.subsections %}
+        <div id="{{ sub.html_id }}">
+          {% if sub.name %}
+            {% if sub.tag %}
+              <{{ sub.tag }} class="usa-heading-md">{{ sub.name }}</{{ sub.tag }}>
+            {% else %}
+              <h3 class="usa-heading-md">{{ sub.name }}</h3>
+            {% endif %}
+          {% endif %}
+
+          {% if sub.body %}
+            {% if sub.callout_box %}
+              <div class="usa-alert usa-alert--info usa-alert--no-icon">
+                <div class="usa-alert__body">
+                  <div class="usa-prose">
+                    {{ sub.body | safe }}
+                  </div>
+                </div>
+              </div>
+            {% else %}
+              <div class="usa-prose">
+                {{ sub.body | safe }}
+              </div>
+            {% endif %}
+          {% endif %}
+        </div>
+      {% endfor %}
+    </section>
+
+    <hr class="usa-divider">
+  {% endfor %}
+{% endblock %}
