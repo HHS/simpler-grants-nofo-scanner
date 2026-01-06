@@ -9,6 +9,8 @@ packages = [{ include = "nofo_viewer", from = "src" }]
 [tool.poetry.dependencies]
 python = "^3.14"
 flask = "^3.1.2"
+markdown = "^3.10"
+bleach = "^6.3.0"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.0.2"
