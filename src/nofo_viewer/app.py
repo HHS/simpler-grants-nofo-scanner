@@ -5,6 +5,7 @@ from flask import Flask
 from .routes import bp as routes_bp
 from .filter_markdown import bp as filters_markdown_bp
 from .filter_fkscore import fk_score, fk_stats
+from .filter_fk_class import bp as fk_class_filters_bp
 
 
 def create_app() -> Flask:
@@ -15,6 +16,7 @@ def create_app() -> Flask:
 
     app.register_blueprint(routes_bp)
     app.register_blueprint(filters_markdown_bp)
+    app.register_blueprint(fk_class_filters_bp)
 
     # Jinja filter: {{ text|fkstats("num_words") }}
     app.jinja_env.filters["fkstats"] = fk_stats

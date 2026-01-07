@@ -1,3 +1,30 @@
 .usa-divider {
   margin: 2rem 0;
 }
+
+.usa-table td {
+  &[class^="fk--"] {
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
+  }
+
+  /* FK heatmap backgrounds: intentionally subtle */
+  &.fk--good {
+    background-color: #eef7f1; /* very light green tint */
+  }
+
+  &.fk--college {
+    background-color: #fff7e6; /* very light yellow tint */
+  }
+
+  &.fk--graduate {
+    background-color: #fff1e8; /* very light orange tint */
+  }
+
+  &.fk--professional {
+    background-color: #fdecec; /* very light red tint */
+  }
+
+  &.fk--super-professional {
+    background-color: #f5e9ee; /* very light deep red/plum tint */
+  }
+}

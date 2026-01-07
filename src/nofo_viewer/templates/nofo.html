@@ -41,7 +41,7 @@
         <tbody>
           {% for subsection in section.subsections %}
             <tr>
-              <td>
+              <td {% if subsection.body %}class="{{ subsection.body | plaintext | fkscore('readability') | get_fk_class }}"{% endif %}>
                 {% if subsection.body %}
                 {{ subsection.body | plaintext | fkscore }}
                 <br>
@@ -65,7 +65,7 @@
                       <div class="usa-alert usa-alert--info usa-alert--no-icon">
                         <div class="usa-alert__body">
                           <div class="usa-prose">
-                            {{ subsection.body | plaintext }}
+                            {{ subsection.body | markdown }}
                           </div>
                         </div>
                       </div>
