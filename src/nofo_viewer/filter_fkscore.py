@@ -1,0 +1,39 @@
+from __future__ import annotations
+
+from typing import Any
+
+from fkscore import fkscore
+
+
+def fk_stats(text: Any, key: str | None = None) -> Any:
+    """
+    Return fkscore stats dict, or a single stat by key.
+    Keys: num_words, num_syllables, num_sentences
+    """
+    t = "" if not text else text.strip()
+    if not t:
+        return None if key else {}
+
+    f = fkscore(t)
+    stats = getattr(f, "stats", {}) or {}
+
+    if key:
+        return stats.get(key)
+    return stats
+
+
+def fk_score(text: Any, key: str | None = None) -> Any:
+    """
+    Return fkscore score dict, or a single score field by key.
+    Keys: readability, read_grade, calc_grade
+    """
+    t = "" if not text else text.strip()
+    if not t:
+        return None if key else {}
+
+    f = fkscore(t)
+    score = getattr(f, "score", {}) or {}
+
+    if key:
+        return score.get(key)
+    return score

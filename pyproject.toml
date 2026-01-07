@@ -11,12 +11,13 @@ python = "^3.14"
 flask = "^3.1.2"
 markdown = "^3.10"
 bleach = "^6.3.0"
+fkscore = "^2.0.1"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.0.2"
 
 [tool.poetry.scripts]
-nofo-viewer = "nofo_viewer.app:main"
+start = "nofo_viewer.app:main"
 
 [build-system]
 requires = ["poetry-core"]

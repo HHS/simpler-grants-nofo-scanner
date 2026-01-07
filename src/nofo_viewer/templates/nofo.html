@@ -28,36 +28,60 @@
   <hr class="usa-divider">
 
   {% for section in sections %}
-    <section id="{{ section.html_id }}">
+    <section id="{{ section.html_id }}" >
       <h2 class="usa-heading-lg">{{ section.name }}</h2>
 
-      {% for subsection in section.subsections %}
-        <div id="{{ subsection.html_id }}">
-          {% if subsection.name %}
-            {% if subsection.tag %}
-              <{{ subsection.tag }} class="usa-heading-md">{{ subsection.name }}</{{ subsection.tag }}>
-            {% else %}
-              <h3 class="usa-heading-md">{{ subsection.name }}</h3>
-            {% endif %}
-          {% endif %}
+      <table class="usa-table">
+        <thead>
+          <tr>
+            <th>Score</th>
+            <th>Content</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for subsection in section.subsections %}
+            <tr>
+              <td>
+                {% if subsection.body %}
+                {{ subsection.body | fkscore }}
+                <br>
+                {{ subsection.body | fkstats }}
+                {% else %}
+                —
+                {% endif %} 
+              </td>
+              <td>
+                <div id="{{ subsection.html_id }}">
+                  {% if subsection.name %}
+                    {% if subsection.tag %}
+                      <{{ subsection.tag }}>{{ subsection.name }}</{{ subsection.tag }}>
+                    {% else %}
+                      <h3>{{ subsection.name }}</h3>
+                    {% endif %}
+                  {% endif %}
 
-          {% if subsection.body %}
-            {% if subsection.callout_box %}
-              <div class="usa-alert usa-alert--info usa-alert--no-icon">
-                <div class="usa-alert__body">
-                  <div class="usa-prose">
-                    {{ subsection.body | safe_markdown }}
-                  </div>
+                  {% if subsection.body %}
+                    {% if subsection.callout_box %}
+                      <div class="usa-alert usa-alert--info usa-alert--no-icon">
+                        <div class="usa-alert__body">
+                          <div class="usa-prose">
+                            {{ subsection.body | safe_markdown }}
+                          </div>
+                        </div>
+                      </div>
+                    {% else %}
+                      <div class="usa-prose">
+                        {{ subsection.body | safe_markdown }}
+                      </div>
+                    {% endif %}
+                  {% endif %}
                 </div>
-              </div>
-            {% else %}
-              <div class="usa-prose">
-                {{ subsection.body | safe_markdown }}
-              </div>
-            {% endif %}
-          {% endif %}
-        </div>
-      {% endfor %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      
     </section>
 
     <hr class="usa-divider">
