@@ -12,6 +12,7 @@ flask = "^3.1.2"
 markdown = "^3.10"
 bleach = "^6.3.0"
 fkscore = "^2.0.1"
+beautifulsoup4 = "^4.14.3"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.0.2"

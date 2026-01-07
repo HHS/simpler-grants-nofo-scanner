@@ -43,9 +43,9 @@
             <tr>
               <td>
                 {% if subsection.body %}
-                {{ subsection.body | fkscore }}
+                {{ subsection.body | plaintext | fkscore }}
                 <br>
-                {{ subsection.body | fkstats }}
+                {{ subsection.body | plaintext | fkstats }}
                 {% else %}
                 —
                 {% endif %} 
@@ -65,13 +65,13 @@
                       <div class="usa-alert usa-alert--info usa-alert--no-icon">
                         <div class="usa-alert__body">
                           <div class="usa-prose">
-                            {{ subsection.body | safe_markdown }}
+                            {{ subsection.body | plaintext }}
                           </div>
                         </div>
                       </div>
                     {% else %}
                       <div class="usa-prose">
-                        {{ subsection.body | safe_markdown }}
+                        {{ subsection.body | markdown }}
                       </div>
                     {% endif %}
                   {% endif %}

@@ -3,7 +3,7 @@ from __future__ import annotations
 from flask import Flask
 
 from .routes import bp as routes_bp
-from .filter_markdown import markdownify
+from .filter_markdown import bp as filters_markdown_bp
 from .filter_fkscore import fk_score, fk_stats
 
 
@@ -14,8 +14,7 @@ def create_app() -> Flask:
     app.config["SECRET_KEY"] = "dev-secret-change-me"
 
     app.register_blueprint(routes_bp)
-    # Jinja filter: {{ text|safe_markdown }}
-    app.jinja_env.filters["safe_markdown"] = markdownify
+    app.register_blueprint(filters_markdown_bp)
 
     # Jinja filter: {{ text|fkstats("num_words") }}
     app.jinja_env.filters["fkstats"] = fk_stats
