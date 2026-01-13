@@ -4,6 +4,22 @@
 {% block content %}
   <h1 class="usa-heading-xl">{{ nofo.title }}</h1>
 
+  <p>
+    <strong>Total words:</strong> {{ totals.words }}
+  </p>
+
+  {% if totals.fk_score %}
+    <p>
+      <strong>Overall F/K score:</strong> {{ totals.fk_score.readability }}
+      <br>
+      <small>
+        sentences: {{ totals.fk_stats.num_sentences }},
+        words: {{ totals.fk_stats.num_words }},
+        syllables: {{ totals.fk_stats.num_syllables }}
+      </small>
+    </p>
+  {% endif %}
+
   <p class="usa-intro">
     <strong>{{ nofo.opdiv }}</strong>{% if nofo.agency %} — {{ nofo.agency }}{% endif %}
   </p>
