@@ -62,11 +62,12 @@
 
                   {% if subsection.body %}
                     {% if subsection.callout_box %}
-                      <div class="usa-alert usa-alert--info usa-alert--no-icon">
-                        <div class="usa-alert__body">
-                          <div class="usa-prose">
-                            {{ subsection.body | markdown }}
-                          </div>
+                      <div class="usa-prose display-flex flex-align-center">
+                        <div class="margin-right-2">
+                          📦
+                        </div>
+                        <div class="margin-top-0">
+                          {{ subsection.body | markdown }}
                         </div>
                       </div>
                     {% else %}
