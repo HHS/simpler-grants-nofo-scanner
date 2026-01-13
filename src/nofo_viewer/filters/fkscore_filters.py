@@ -2,9 +2,13 @@ from __future__ import annotations
 
 from typing import Any
 
+from flask import Blueprint
 from fkscore import fkscore
 
+bp = Blueprint("fkscore_filters", __name__)
 
+
+@bp.app_template_filter("fkstats")
 def fk_stats(text: Any, key: str | None = None) -> Any:
     """
     Return fkscore stats dict, or a single stat by key.
@@ -22,6 +26,7 @@ def fk_stats(text: Any, key: str | None = None) -> Any:
     return stats
 
 
+@bp.app_template_filter("fkscore")
 def fk_score(text: Any, key: str | None = None) -> Any:
     """
     Return fkscore score dict, or a single score field by key.
