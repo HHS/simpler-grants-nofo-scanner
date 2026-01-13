@@ -1,11 +1,20 @@
 from __future__ import annotations
 
 from typing import Any
+import warnings
 
 from flask import Blueprint
-from fkscore import fkscore
 
 bp = Blueprint("fkscore_filters", __name__)
+
+# Silence the specific SyntaxWarning emitted when importing fkscore on newer Python versions.
+with warnings.catch_warnings():
+    warnings.filterwarnings(
+        "ignore",
+        category=SyntaxWarning,
+        message=r".*invalid escape sequence.*",
+    )
+    from fkscore import fkscore
 
 
 @bp.app_template_filter("fkstats")

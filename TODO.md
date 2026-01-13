@@ -6,6 +6,7 @@
 
 # DONE
 
+- silence the fkscore warning
 - in-app memory
 - basic landing page
 - basic NOFO page
