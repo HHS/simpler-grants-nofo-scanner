@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from flask import Blueprint
 
-from .markdown_utils import markdown_to_html, markdown_to_plaintext
+from ..markdown_utils import markdown_to_html, markdown_to_plaintext
 
 bp = Blueprint("filters", __name__)
 
