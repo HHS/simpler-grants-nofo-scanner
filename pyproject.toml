@@ -13,6 +13,7 @@ markdown = "^3.10"
 bleach = "^6.3.0"
 fkscore = "^2.0.1"
 beautifulsoup4 = "^4.14.3"
+cachetools = "^6.2.4"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.0.2"

@@ -4,6 +4,7 @@ import json
 import uuid
 from typing import Any
 
+from cachetools import TTLCache
 from flask import (
     Blueprint,
     flash,
@@ -18,8 +19,11 @@ from .nofo_schema import validate_nofo_minimal
 
 bp = Blueprint("routes", __name__)
 
-# In-memory cache: token -> nofo dict
-_NOFO_CACHE: dict[str, dict[str, Any]] = {}
+# token -> nofo dict, auto-expires after ttl seconds
+_NOFO_CACHE: TTLCache[str, dict[str, Any]] = TTLCache(
+    maxsize=500,  # cap memory growth
+    ttl=60 * 60 * 24,  # links can live for 24 hours
+)
 
 
 @bp.get("/")
@@ -34,7 +38,6 @@ def lookup():
         flash("Enter a NOFO number.")
         return redirect(url_for("routes.index"))
 
-    # Stub for now
     flash(f"Lookup by number is not implemented yet (you entered: {nofo_number}).")
     return redirect(url_for("routes.index"))
 
@@ -58,7 +61,7 @@ def upload():
         return redirect(url_for("routes.index"))
 
     token = uuid.uuid4().hex
-    _NOFO_CACHE[token] = payload
+    _NOFO_CACHE[token] = payload  # <-- stored with TTL
 
     return redirect(url_for("routes.nofo_view", token=token))
 
@@ -70,7 +73,6 @@ def nofo_view(token: str):
         flash("That NOFO link has expired (or was never uploaded).")
         return redirect(url_for("routes.index"))
 
-    # Sort to be safe; your JSON already has order fields.
     sections = sorted(nofo.get("sections", []), key=lambda s: s.get("order", 0))
     for s in sections:
         s["subsections"] = sorted(
