@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from flask import Flask
 
 from .routes import bp as routes_bp
@@ -19,5 +20,7 @@ def create_app() -> Flask:
 
 
 def main() -> None:
+    # dev convenience only (Cloud Run will use gunicorn)
+    port = int(os.environ.get("PORT", "8001"))
     app = create_app()
-    app.run(host="127.0.0.1", port=8001, debug=True)
+    app.run(host="0.0.0.0", port=port, debug=False)
