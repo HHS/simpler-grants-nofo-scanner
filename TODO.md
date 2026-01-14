@@ -1,11 +1,12 @@
 # TODO
 
+- fix the UI please
 - some tests for filters
-- can we dockerize it
 - hit the API
 
 # DONE
 
+- can we dockerize it
 - silence the fkscore warning
 - in-app memory
 - basic landing page

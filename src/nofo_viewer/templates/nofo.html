@@ -4,34 +4,37 @@
 {% block content %}
   <h1 class="usa-heading-xl">{{ nofo.title }}</h1>
 
+  {% set body = nofo | body_text %}
+  {% set all = nofo | all_text %}
+
   <div
-  class="usa-summary-box"
-  role="region"
-  aria-labelledby="summary-box-key-information"
->
-  <div class="usa-summary-box__body">
-    <h4 class="usa-summary-box__heading" id="summary-box-key-information">
-      Key information
-    </h4>
-    <div class="usa-summary-box__text">
-      <ul class="usa-list">
-        <li>
-              <strong>Total words:</strong> {{ totals.words }}
-        </li>
-        <li>
-           <strong>Overall F/K score:</strong> {{ totals.fk_score.readability }}
-      <br>
-      <small>
-        sentences: {{ totals.fk_stats.num_sentences }},
-        words: {{ totals.fk_stats.num_words }},
-        syllables: {{ totals.fk_stats.num_syllables }}
-      </small>
-        </li>
-      </ul>
+    class="usa-summary-box"
+    role="region"
+    aria-labelledby="summary-box-key-information"
+  >
+    <div class="usa-summary-box__body">
+      <h4 class="usa-summary-box__heading" id="summary-box-key-information">
+        Key information
+      </h4>
+      <div class="usa-summary-box__text">
+        <ul class="usa-list">
+          <li>
+            <strong>Total words:</strong> {{ all | fkstats('num_words') }}
+          </li>
+
+          <li>
+            <strong>Overall F–K score:</strong> {{ body | fkscore('readability') }}
+            <br>
+            <small>
+              sentences: {{ body | fkstats('num_sentences') }},
+              words: {{ body | fkstats('num_words') }},
+              syllables: {{ body | fkstats('num_syllables') }}
+            </small>
+          </li>
+        </ul>
+      </div>
     </div>
   </div>
-</div>
-
 
   <p class="usa-intro">
     <strong>{{ nofo.opdiv }}</strong>{% if nofo.agency %} — {{ nofo.agency }}{% endif %}

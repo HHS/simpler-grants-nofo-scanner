@@ -1,0 +1,73 @@
+from __future__ import annotations
+
+from typing import Any
+
+from .markdown_utils import markdown_to_plaintext
+
+
+def normalize_nofo(nofo: dict[str, Any]) -> dict[str, Any]:
+    """
+    Return a normalized copy of a NOFO dict.
+    Invariants:
+      - sections sorted by `order` (missing => 0)
+      - subsections sorted by `order` (missing => 0)
+      - each section/subsection is copied so callers can’t mutate cache accidentally
+    """
+    normalized: dict[str, Any] = dict(nofo)
+
+    raw_sections = nofo.get("sections") or []
+    normalized_sections: list[dict[str, Any]] = []
+
+    for section in sorted(raw_sections, key=lambda s: (s.get("order") or 0)):
+        section_copy = dict(section)
+
+        raw_subsections = section.get("subsections") or []
+        section_copy["subsections"] = [
+            dict(ss)
+            for ss in sorted(raw_subsections, key=lambda ss: (ss.get("order") or 0))
+        ]
+
+        normalized_sections.append(section_copy)
+
+    normalized["sections"] = normalized_sections
+    return normalized
+
+
+def nofo_body_text(nofo: dict[str, Any]) -> str:
+    """All subsection bodies (markdown -> plaintext) joined as one string."""
+    parts: list[str] = []
+
+    for section in nofo.get("sections") or []:
+        for subsection in section.get("subsections", []) or []:
+            body_md = (subsection.get("body") or "").strip()
+            if body_md:
+                parts.append(markdown_to_plaintext(body_md))
+
+    return "\n\n".join(parts).strip()
+
+
+def nofo_heading_text(nofo: dict[str, Any]) -> str:
+    """All section + subsection names joined as one string."""
+    parts: list[str] = []
+
+    for section in nofo.get("sections") or []:
+        section_name = (section.get("name") or "").strip()
+        if section_name:
+            parts.append(section_name)
+
+        for subsection in section.get("subsections", []) or []:
+            sub_name = (subsection.get("name") or "").strip()
+            if sub_name:
+                parts.append(sub_name)
+
+    return "\n".join(parts).strip()
+
+
+def nofo_all_text(nofo: dict[str, Any]) -> str:
+    """Bodies + headings combined (useful for word count)."""
+    bodies = nofo_body_text(nofo)
+    headings = nofo_heading_text(nofo)
+
+    if bodies and headings:
+        return f"{bodies}\n\n{headings}".strip()
+    return (bodies or headings).strip()

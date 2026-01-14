@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import uuid
 from typing import Any
-from fkscore import fkscore
 
 from cachetools import TTLCache
 from flask import (
@@ -16,7 +15,7 @@ from flask import (
 )
 
 from .nofo_schema import validate_nofo_minimal
-from .markdown_utils import markdown_to_plaintext
+from .nofo_utils import normalize_nofo
 
 bp = Blueprint("routes", __name__)
 
@@ -63,7 +62,7 @@ def upload():
         return redirect(url_for("routes.index"))
 
     token = uuid.uuid4().hex
-    _NOFO_CACHE[token] = payload
+    _NOFO_CACHE[token] = normalize_nofo(payload)
 
     return redirect(url_for("routes.nofo_view", token=token))
 
@@ -75,53 +74,4 @@ def nofo_view(token: str):
         flash("That NOFO link has expired (or was never uploaded).")
         return redirect(url_for("routes.index"))
 
-    # Sort to be safe
-    sections = sorted(nofo.get("sections", []), key=lambda s: s.get("order", 0))
-    for s in sections:
-        s["subsections"] = sorted(
-            s.get("subsections", []), key=lambda ss: ss.get("order", 0)
-        )
-
-    # --- Build two big strings ---
-    body_parts: list[str] = []
-    name_parts: list[str] = []
-
-    for section in sections:
-        section_name = (section.get("name") or "").strip()
-        if section_name:
-            name_parts.append(section_name)
-
-        for subsection in section.get("subsections", []):
-            sub_name = (subsection.get("name") or "").strip()
-            if sub_name:
-                name_parts.append(sub_name)
-
-            body_md = subsection.get("body") or ""
-            if body_md:
-                body_parts.append(markdown_to_plaintext(body_md))
-
-    names_text = "\n".join(name_parts).strip()
-    bodies_text = "\n\n".join(body_parts).strip()
-
-    # --- 1) Total words: names + bodies ---
-    if names_text or bodies_text:
-        fk_body_names = fkscore(bodies_text + names_text)
-        total_words = getattr(fk_body_names, "stats", {}) or {}
-        total_words = total_words.get("num_words", 0)
-
-    # --- 2) Overall FK score: bodies only ---
-    overall_fk = {}
-    overall_fk_stats = {}
-
-    if bodies_text:
-        fk_body = fkscore(bodies_text)
-        overall_fk = getattr(fk_body, "score", {}) or {}
-        overall_fk_stats = getattr(fk_body, "stats", {}) or {}
-
-    totals = {
-        "words": total_words,
-        "fk_score": overall_fk,  # dict: readability/read_grade/calc_grade
-        "fk_stats": overall_fk_stats,  # dict: num_words/num_sentences/num_syllables
-    }
-
-    return render_template("nofo.html", nofo=nofo, sections=sections, totals=totals)
+    return render_template("nofo.html", nofo=nofo, sections=nofo.get("sections", []))
