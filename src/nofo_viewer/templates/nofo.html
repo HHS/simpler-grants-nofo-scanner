@@ -2,7 +2,19 @@
 {% block title %}{{ nofo.title }}{% endblock %}
 
 {% block content %}
-  <h1 class="usa-heading-xl">{{ nofo.title }}</h1>
+  <div class="subheading usa-hint font-serif-lg margin-bottom-05">{{ nofo.number }}</div>
+  <h1 class="usa-heading-xl margin-top-0 margin-bottom-1">{{ nofo.title }}</h1>
+  <div class="flex flex-row nofo-metadata text-base font-sans-md margin-bottom-2">
+    <span class="text-semibold">{{ nofo.opdiv }}</span>
+    {% if nofo.agency %}
+      <span>{{ nofo.agency }}</span>
+    {% endif %}
+    <span>{{ nofo.application_deadline }}</span>
+  </div>
+
+  {% if nofo.tagline %}
+    <p class="usa-prose">{{ nofo.tagline }}</p>
+  {% endif %}
 
   {% set body = nofo | body_text %}
   {% set all = nofo | all_text %}
@@ -23,7 +35,7 @@
           </li>
 
           <li>
-            <strong>Overall F–K score:</strong> {{ body | fkscore('readability') }}
+            <strong>Overall FK score:</strong> {{ body | fkscore('readability') }}
             <br>
             <small>
               sentences: {{ body | fkstats('num_sentences') }},
@@ -36,79 +48,65 @@
     </div>
   </div>
 
-  <p class="usa-intro">
-    <strong>{{ nofo.opdiv }}</strong>{% if nofo.agency %} — {{ nofo.agency }}{% endif %}
-  </p>
-
-  {% if nofo.tagline %}
-    <p>{{ nofo.tagline }}</p>
-  {% endif %}
-
-  <dl class="usa-description-list">
-    <div class="usa-description-list__row">
-      <dt class="usa-description-list__term">Opportunity number</dt>
-      <dd class="usa-description-list__definition">{{ nofo.number }}</dd>
-    </div>
-    {% if nofo.application_deadline %}
-      <div class="usa-description-list__row">
-        <dt class="usa-description-list__term">Application deadline</dt>
-        <dd class="usa-description-list__definition">{{ nofo.application_deadline }}</dd>
-      </div>
-    {% endif %}
-  </dl>
-
   <hr class="usa-divider">
 
   {% for section in sections %}
     <section id="{{ section.html_id }}" >
-      <h2 class="usa-heading-lg">{{ section.name }}</h2>
+      <h2 class="usa-heading-lg section-heading">{{ section.name }}</h2>
 
       <table class="usa-table">
         <thead>
           <tr>
-            <th>Score</th>
+            <th class="width-5">FK&nbsp;score</th>
+            <th class="width-6">Section</th>
             <th>Content</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody>
           {% for subsection in section.subsections %}
             <tr>
-              <td {% if subsection.body %}class="{{ subsection.body | plaintext | fkscore('readability') | get_fk_class }}"{% endif %}>
+              <td>
                 {% if subsection.body %}
-                {{ subsection.body | plaintext | fkscore }}
-                <br>
-                {{ subsection.body | plaintext | fkstats }}
-                {% else %}
-                —
-                {% endif %} 
+                  <span 
+                    class="usa-tag usa-tag--big usa-tooltip {% if subsection.body %} {{ subsection.body | plaintext | fkscore('readability') | get_fk_class }}{% endif %}"
+                    data-position="bottom"
+                    title="Grade level: {{ subsection.body | plaintext | fkscore("read_grade") }}">
+                    {{ subsection.body | plaintext | fkscore("readability") | int }}
+                  </span>
+                {% endif %}
               </td>
               <td>
-                <div id="{{ subsection.html_id }}">
-                  {% if subsection.name %}
-                    {% if subsection.tag %}
-                      <{{ subsection.tag }}>{{ subsection.name }}</{{ subsection.tag }}>
-                    {% else %}
-                      <h3>{{ subsection.name }}</h3>
-                    {% endif %}
-                  {% endif %}
-
-                  {% if subsection.body %}
-                    {% if subsection.callout_box %}
-                      <div class="usa-prose display-flex flex-align-center">
-                        <div class="margin-right-2">
-                          📦
-                        </div>
-                        <div class="margin-top-0">
-                          {{ subsection.body | markdown }}
-                        </div>
+                {% if subsection.name %}
+                  <p>{{ subsection.name }}</p>
+                {% else %}
+                  <p>(#{{subsection.order}})</p>
+                {% endif %}
+              </td>
+              <td>
+                {% if subsection.body %}
+                  {% if subsection.callout_box %}
+                    <div class="usa-prose display-flex flex-align-center">
+                      <div class="margin-right-2">
+                        📦
                       </div>
-                    {% else %}
-                      <div class="usa-prose">
+                      <div class="margin-top-0">
                         {{ subsection.body | markdown }}
                       </div>
-                    {% endif %}
+                    </div>
+                  {% else %}
+                    <div class="usa-prose">
+                      {{ subsection.body | markdown }}
+                    </div>
                   {% endif %}
-                </div>
+                {% else %}
+                —
+                {% endif %}
+              </td>
+              <td>
+                {% if subsection.body %}
+                  <a href="#">Review</a>
+                {% endif %}
               </td>
             </tr>
           {% endfor %}
