@@ -20,7 +20,8 @@ gunicorn = "^23.0.0"
 pytest = "^9.0.2"
 
 [tool.poetry.scripts]
-start = "nofo_viewer.app:main"
+dev = "nofo_viewer.app:dev"
+start = "nofo_viewer.app:start"
 
 [build-system]
 requires = ["poetry-core"]

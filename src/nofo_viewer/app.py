@@ -19,8 +19,19 @@ def create_app() -> Flask:
     return app
 
 
-def main() -> None:
-    # dev convenience only (Cloud Run will use gunicorn)
+def _run(debug: bool) -> None:
     port = int(os.environ.get("PORT", "8001"))
     app = create_app()
-    app.run(host="0.0.0.0", port=port, debug=False)
+    app.run(
+        host="0.0.0.0",
+        port=port,
+        debug=debug,
+    )
+
+
+def dev() -> None:
+    _run(debug=True)
+
+
+def start() -> None:
+    _run(debug=False)
