@@ -57,11 +57,37 @@ h1 {
 .usa-table {
   z-index: 15;
   margin-top: 0;
+}
 
-  thead {
+.usa-table.usa-table--sticky-header {
+  border-collapse: initial;
+  border-top: none;
+
+  > thead {
     position: sticky;
-    top: 65px;
+    top: 67.5px;
     z-index: 10;
+  }
+
+  th {
+    border-top: 1px solid black;
+  }
+
+  td {
+    vertical-align: top;
+  }
+
+  .table-cell--sticky {
+    position: sticky;
+    top: 132px;
+  }
+
+  .usa-prose table {
+    th,
+    td {
+      border-right: 1px solid black;
+      border-bottom: 1px solid black;
+    }
   }
 }
 

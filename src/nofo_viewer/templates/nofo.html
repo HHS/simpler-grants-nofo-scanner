@@ -4,7 +4,7 @@
 {% block content %}
   <div class="subheading usa-hint font-serif-lg margin-bottom-05">{{ nofo.number }}</div>
   <h1 class="usa-heading-xl margin-top-0 margin-bottom-1">{{ nofo.title }}</h1>
-  <div class="flex flex-row nofo-metadata text-base font-sans-md margin-bottom-2">
+  <div class="flex flex-row nofo-metadata text-base font-sans-sm margin-bottom-2">
     <span class="text-semibold">{{ nofo.opdiv }}</span>
     {% if nofo.agency %}
       <span>{{ nofo.agency }}</span>
@@ -54,7 +54,7 @@
     <section id="{{ section.html_id }}" >
       <h2 class="usa-heading-lg section-heading">{{ section.name }}</h2>
 
-      <table class="usa-table">
+      <table class="usa-table usa-table--sticky-header">
         <thead>
           <tr>
             <th class="width-5">FK&nbsp;score</th>
@@ -68,19 +68,21 @@
             <tr>
               <td>
                 {% if subsection.body %}
-                  <span 
-                    class="usa-tag usa-tag--big usa-tooltip {% if subsection.body %} {{ subsection.body | plaintext | fkscore('readability') | get_fk_class }}{% endif %}"
-                    data-position="bottom"
-                    title="Grade level: {{ subsection.body | plaintext | fkscore("read_grade") }}">
-                    {{ subsection.body | plaintext | fkscore("readability") | int }}
-                  </span>
+                  <p class="table-cell--sticky">
+                    <span 
+                      class="usa-tag usa-tag--big usa-tooltip {% if subsection.body %} {{ subsection.body | plaintext | fkscore('readability') | get_fk_class }}{% endif %}"
+                      data-position="bottom"
+                      title="Grade level: {{ subsection.body | plaintext | fkscore("read_grade") }}">
+                      {{ subsection.body | plaintext | fkscore("readability") | int }}
+                    </span>
+                  </p>
                 {% endif %}
               </td>
               <td>
                 {% if subsection.name %}
-                  <p>{{ subsection.name }}</p>
+                  <p class="table-cell--sticky">{{ subsection.name }}</p>
                 {% else %}
-                  <p>(#{{subsection.order}})</p>
+                  <p class="table-cell--sticky">(#{{subsection.order}})</p>
                 {% endif %}
               </td>
               <td>
@@ -105,7 +107,9 @@
               </td>
               <td>
                 {% if subsection.body %}
-                  <a href="#">Review</a>
+                  <p class="table-cell--sticky">
+                    <a href="#">Review</a>
+                  </p>
                 {% endif %}
               </td>
             </tr>
