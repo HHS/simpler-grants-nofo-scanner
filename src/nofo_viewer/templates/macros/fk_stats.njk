@@ -1,0 +1,34 @@
+{% macro fkStats(thing, headingId="summary-box-key-information", title="NOFO stats") %}
+  {% set body = thing | body_text %}
+  {% set all = thing | all_text %}
+
+  <div
+    class="usa-summary-box"
+    role="region"
+    aria-labelledby="{{ headingId }}"
+  >
+    <div class="usa-summary-box__body">
+      <h4 class="usa-summary-box__heading usa-sr-only" id="{{ headingId }}">
+        {{ title }}
+      </h4>
+
+      <div class="usa-summary-box__text">
+        <ul class="usa-list usa-list--unstyled">
+          <li>
+            <strong>Word count:</strong> {{ all | fkstats('num_words') }}
+          </li>
+
+          <li>
+            <strong>FK score:</strong> <span class="readability-badge {{ body | fkscore('readability') | get_fk_class }}" aria-hidden="true"></span> <span>{{ body | fkscore('readability') }}</span>
+            <br>
+            <small>
+              sentences: {{ body | fkstats('num_sentences') }},
+              words: {{ body | fkstats('num_words') }},
+              syllables: {{ body | fkstats('num_syllables') }}
+            </small>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+{% endmacro %}

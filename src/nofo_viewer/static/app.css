@@ -54,6 +54,19 @@ h1 {
   padding: 20px 0;
 }
 
+.usa-summary-box {
+  margin-bottom: 2rem;
+}
+
+.usa-summary-box .readability-badge {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin: 0 2px -1.5px 2px;
+  border: 1.5px solid black;
+  border-radius: 100%;
+}
+
 .usa-table {
   z-index: 15;
   margin-top: 0;

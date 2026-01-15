@@ -33,41 +33,46 @@ def normalize_nofo(nofo: dict[str, Any]) -> dict[str, Any]:
     return normalized
 
 
-def nofo_body_text(nofo: dict[str, Any]) -> str:
-    """All subsection bodies (markdown -> plaintext) joined as one string."""
+def body_text_from_sections(sections: list[dict[str, Any]]) -> str:
     parts: list[str] = []
-
-    for section in nofo.get("sections") or []:
-        for subsection in section.get("subsections", []) or []:
+    for section in sections or []:
+        for subsection in section.get("subsections") or []:
             body_md = (subsection.get("body") or "").strip()
             if body_md:
                 parts.append(markdown_to_plaintext(body_md))
-
     return "\n\n".join(parts).strip()
 
 
-def nofo_heading_text(nofo: dict[str, Any]) -> str:
-    """All section + subsection names joined as one string."""
+def heading_text_from_sections(sections: list[dict[str, Any]]) -> str:
     parts: list[str] = []
-
-    for section in nofo.get("sections") or []:
+    for section in sections or []:
         section_name = (section.get("name") or "").strip()
         if section_name:
             parts.append(section_name)
 
-        for subsection in section.get("subsections", []) or []:
+        for subsection in section.get("subsections") or []:
             sub_name = (subsection.get("name") or "").strip()
             if sub_name:
                 parts.append(sub_name)
-
     return "\n".join(parts).strip()
 
 
-def nofo_all_text(nofo: dict[str, Any]) -> str:
-    """Bodies + headings combined (useful for word count)."""
-    bodies = nofo_body_text(nofo)
-    headings = nofo_heading_text(nofo)
+def all_text_from_sections(sections: list[dict[str, Any]]) -> str:
+    bodies = body_text_from_sections(sections)
+    headings = heading_text_from_sections(sections)
 
     if bodies and headings:
         return f"{bodies}\n\n{headings}".strip()
     return (bodies or headings).strip()
+
+
+def body_text_from_section(section: dict[str, Any]) -> str:
+    return body_text_from_sections([section])
+
+
+def heading_text_from_section(section: dict[str, Any]) -> str:
+    return heading_text_from_sections([section])
+
+
+def all_text_from_section(section: dict[str, Any]) -> str:
+    return all_text_from_sections([section])
