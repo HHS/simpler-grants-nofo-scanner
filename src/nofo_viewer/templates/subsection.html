@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "macros/fk_stats.njk" import fkStats %}
+{% block title %}Review — {{ nofo.title }}{% endblock %}
+
+{% block content %}
+  <p class="margin-top-0">
+    <a href="{{ url_for('routes.nofo_view', token=token) }}#{{ subsection.html_id }}">← Back</a>
+  </p>
+
+  <div class="subheading usa-hint font-serif-lg margin-bottom-05">{{ nofo.number }}</div>
+
+  <h1 class="usa-heading-xl margin-top-0 margin-bottom-1">
+    {% if subsection.name %}
+      {{ subsection.name }}
+    {% else %}
+      (#{{ subsection.order }})
+    {% endif %}
+  </h1>
+
+  <p class="usa-hint margin-top-0">
+    From <strong>{{ section.name }}</strong>
+  </p>
+
+  {% if subsection.body %}
+
+    <hr class="usa-divider">
+
+    <div class="usa-prose">
+      {% if subsection.callout_box %}
+        <div class="display-flex flex-align-center">
+          <div class="margin-right-2">📦</div>
+          <div class="margin-top-0">
+            {{ subsection.body | markdown }}
+          </div>
+        </div>
+      {% else %}
+        {{ subsection.body | markdown }}
+      {% endif %}
+    </div>
+
+    <hr class="usa-divider">
+
+    <form class="usa-form" method="post" action="{{ url_for('routes.subsection_ask', token=token, subsection_html_id=subsection.html_id) }}">
+      <label class="usa-label" for="question">Ask about this subsection</label>
+      <input class="usa-input" id="question" name="question" type="text" placeholder="e.g., Suggest a simpler rewrite, but keep the term “zoonotic”">
+      <button class="usa-button margin-top-1" type="submit">Ask</button>
+      <p class="usa-hint">Stubbed for now — this will just flash your question.</p>
+    </form>
+  {% else %}
+    <p class="usa-prose">No content for this subsection.</p>
+  {% endif %}
+{% endblock %}

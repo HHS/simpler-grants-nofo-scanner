@@ -26,6 +26,25 @@ _NOFO_CACHE: TTLCache[str, dict[str, Any]] = TTLCache(
 )
 
 
+def _get_nofo_or_redirect(token: str):
+    nofo = _NOFO_CACHE.get(token)
+    if not nofo:
+        flash("That NOFO link has expired (or was never uploaded).")
+        return None, redirect(url_for("routes.index"))
+    return nofo, None
+
+
+def _find_subsection(nofo: dict[str, Any], subsection_html_id: str):
+    """
+    Returns (section, subsection) if found, else None.
+    """
+    for section in nofo.get("sections", []) or []:
+        for subsection in section.get("subsections", []) or []:
+            if (subsection.get("html_id") or "") == subsection_html_id:
+                return section, subsection
+    return None
+
+
 @bp.get("/")
 def index():
     return render_template("index.html")
@@ -69,9 +88,61 @@ def upload():
 
 @bp.get("/nofo/<token>")
 def nofo_view(token: str):
-    nofo = _NOFO_CACHE.get(token)
-    if not nofo:
-        flash("That NOFO link has expired (or was never uploaded).")
-        return redirect(url_for("routes.index"))
+    nofo, resp = _get_nofo_or_redirect(token)
+    if resp:
+        return resp
 
-    return render_template("nofo.html", nofo=nofo, sections=nofo.get("sections", []))
+    return render_template(
+        "nofo.html",
+        token=token,
+        nofo=nofo,
+        sections=nofo.get("sections", []),
+    )
+
+
+@bp.get("/nofo/<token>/subsection/<subsection_html_id>")
+def subsection_view(token: str, subsection_html_id: str):
+    nofo, resp = _get_nofo_or_redirect(token)
+    if resp:
+        return resp
+
+    found = _find_subsection(nofo, subsection_html_id)
+    if not found:
+        flash("That subsection was not found in this NOFO.")
+        return redirect(url_for("routes.nofo_view", token=token))
+
+    section, subsection = found
+
+    return render_template(
+        "subsection.html",
+        token=token,
+        nofo=nofo,
+        section=section,
+        subsection=subsection,
+    )
+
+
+@bp.post("/nofo/<token>/subsection/<subsection_html_id>/ask")
+def subsection_ask(token: str, subsection_html_id: str):
+    nofo, resp = _get_nofo_or_redirect(token)
+    if resp:
+        return resp
+
+    question = (request.form.get("question") or "").strip()
+    if not question:
+        flash("Type something to ask.")
+        return redirect(
+            url_for(
+                "routes.subsection_view",
+                token=token,
+                subsection_html_id=subsection_html_id,
+            )
+        )
+
+    # Stub for now
+    flash(f"Ask is not implemented yet. You asked: {question}")
+    return redirect(
+        url_for(
+            "routes.subsection_view", token=token, subsection_html_id=subsection_html_id
+        )
+    )

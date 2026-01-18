@@ -40,7 +40,7 @@
         </thead>
         <tbody>
           {% for subsection in section.subsections %}
-            <tr>
+            <tr id="{{ subsection.html_id }}">
               <td>
                 {% if subsection.body %}
                   <p class="table-cell--sticky">
@@ -83,7 +83,9 @@
               <td>
                 {% if subsection.body %}
                   <p class="table-cell--sticky">
-                    <a href="#">Review</a>
+                    <a href="{{ url_for('routes.subsection_view', token=token, subsection_html_id=subsection.html_id) }}">
+                      Review
+                    </a>
                   </p>
                 {% endif %}
               </td>
