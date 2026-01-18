@@ -118,3 +118,17 @@ h1 {
     top: 30px;
   }
 }
+
+.subsection-pre {
+  box-shadow: inset 0 1px 4px 0 rgba(0, 0, 0, 0.1);
+
+  &.usa-prose > p,
+  &.usa-prose > ul li,
+  &.usa-prose > ol li {
+    max-width: none;
+  }
+
+  > p:first-child {
+    margin-top: 0;
+  }
+}

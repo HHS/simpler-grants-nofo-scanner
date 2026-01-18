@@ -11,9 +11,9 @@
 
   <h1 class="usa-heading-xl margin-top-0 margin-bottom-1">
     {% if subsection.name %}
-      {{ subsection.name }}
+      {{ subsection.name }} {% if subsection.callout_box %}<span aria-hidden="true">📦</span>{% endif %}
     {% else %}
-      (#{{ subsection.order }})
+      (#{{ subsection.order }}) {% if subsection.callout_box %}<span aria-hidden="true">📦</span>{% endif %}
     {% endif %}
   </h1>
 
@@ -24,19 +24,8 @@
   {% if subsection.body %}
     {{ fkStats(subsection, subsection.html_id + "-stats", "Statistics for " + subsection.name) }}
 
-    <hr class="usa-divider">
-
-    <div class="usa-prose">
-      {% if subsection.callout_box %}
-        <div class="display-flex flex-align-center">
-          <div class="margin-right-2">📦</div>
-          <div class="margin-top-0">
-            {{ subsection.body | markdown }}
-          </div>
-        </div>
-      {% else %}
-        {{ subsection.body | markdown }}
-      {% endif %}
+    <div class="subsection-pre usa-prose bg-base-lightest text-base-darker radius-md padding-x-4 padding-y-3 ">
+      {{ subsection.body | markdown }}
     </div>
 
     <hr class="usa-divider">
