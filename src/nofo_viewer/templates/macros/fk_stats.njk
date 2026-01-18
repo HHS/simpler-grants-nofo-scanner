@@ -19,7 +19,7 @@
           </li>
 
           <li>
-            <strong>FK score:</strong> <span class="readability-badge {{ body | fkscore('readability') | get_fk_class }}" aria-hidden="true"></span> <span>{{ body | fkscore('readability') }}</span>
+            <strong>FK score:</strong> <span class="readability-badge {{ body | fkscore('readability') | get_fk_class }}" aria-hidden="true"></span> <span>{{ body | fkscore('readability') }}</span> <span class="usa-hint">({{ body | fkscore("read_grade") }})</span>
             <br>
             <small>
               sentences: {{ body | fkstats('num_sentences') }},

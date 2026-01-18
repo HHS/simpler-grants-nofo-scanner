@@ -7,33 +7,55 @@ from flask import Blueprint
 from ..nofo_utils import (
     all_text_from_section,
     all_text_from_sections,
+    all_text_from_subsection,
     body_text_from_section,
     body_text_from_sections,
+    body_text_from_subsection,
     heading_text_from_section,
     heading_text_from_sections,
+    heading_text_from_subsection,
 )
 
 bp = Blueprint("nofo_filters", __name__)
 
 
-def _text(value: Any, dict_fn, list_fn) -> str:
+def _is_section_dict(value: dict[str, Any]) -> bool:
+    # your normalized section objects have "subsections"
+    return isinstance(value.get("subsections"), list)
+
+
+def _text(value: Any, section_fn, sections_fn, subsection_fn) -> str:
     if isinstance(value, dict):
-        return dict_fn(value)
+        if _is_section_dict(value):
+            return section_fn(value)
+        return subsection_fn(value)
     if isinstance(value, list):
-        return list_fn(value)
+        return sections_fn(value)
     return ""
 
 
 @bp.app_template_filter("body_text")
 def body_text(value: Any) -> str:
-    return _text(value, body_text_from_section, body_text_from_sections)
+    return _text(
+        value,
+        body_text_from_section,
+        body_text_from_sections,
+        body_text_from_subsection,
+    )
 
 
 @bp.app_template_filter("heading_text")
 def heading_text(value: Any) -> str:
-    return _text(value, heading_text_from_section, heading_text_from_sections)
+    return _text(
+        value,
+        heading_text_from_section,
+        heading_text_from_sections,
+        heading_text_from_subsection,
+    )
 
 
 @bp.app_template_filter("all_text")
 def all_text(value: Any) -> str:
-    return _text(value, all_text_from_section, all_text_from_sections)
+    return _text(
+        value, all_text_from_section, all_text_from_sections, all_text_from_subsection
+    )

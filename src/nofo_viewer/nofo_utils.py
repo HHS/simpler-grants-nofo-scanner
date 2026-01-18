@@ -76,3 +76,21 @@ def heading_text_from_section(section: dict[str, Any]) -> str:
 
 def all_text_from_section(section: dict[str, Any]) -> str:
     return all_text_from_sections([section])
+
+
+def body_text_from_subsection(subsection: dict[str, Any]) -> str:
+    body_md = (subsection.get("body") or "").strip()
+    return markdown_to_plaintext(body_md).strip() if body_md else ""
+
+
+def heading_text_from_subsection(subsection: dict[str, Any]) -> str:
+    return (subsection.get("name") or "").strip()
+
+
+def all_text_from_subsection(subsection: dict[str, Any]) -> str:
+    body = body_text_from_subsection(subsection)
+    heading = heading_text_from_subsection(subsection)
+
+    if body and heading:
+        return f"{body}\n\n{heading}".strip()
+    return (body or heading).strip()

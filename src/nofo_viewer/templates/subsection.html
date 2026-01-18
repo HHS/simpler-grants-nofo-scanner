@@ -22,6 +22,7 @@
   </p>
 
   {% if subsection.body %}
+    {{ fkStats(subsection, subsection.html_id + "-stats", "Statistics for " + subsection.name) }}
 
     <hr class="usa-divider">
 
