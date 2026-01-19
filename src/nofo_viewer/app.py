@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import os
+
 from flask import Flask
 
-from .routes import bp as routes_bp
 from .filters import register_filters
+from .routes import bp as routes_bp
 
 
 def create_app() -> Flask:

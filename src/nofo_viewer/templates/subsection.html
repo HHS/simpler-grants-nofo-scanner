@@ -36,6 +36,49 @@
       <button class="usa-button margin-top-1" type="submit">Ask</button>
       <p class="usa-hint">Stubbed for now — this will just flash your question.</p>
     </form>
+
+    <div id="analysis-output"
+     class="usa-prose margin-top-3 padding-3 bg-base-lightest radius-md"
+     aria-live="polite"
+     hidden>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-4.0.0-beta.min.js"></script>
+
+    <script>
+$(function () {
+  const $form = $(".usa-form");
+  const $output = $("#analysis-output");
+
+  $form.on("submit", function (e) {
+    e.preventDefault();
+
+    $output.empty().removeAttr("hidden");
+
+    const formData = new FormData(this);
+    formData.append("fkscore", "{{ subsection.body | plaintext | fkscore('readability') }}");
+    formData.append("reading_level", "{{ subsection.body | plaintext | fkscore('read_grade') }}");
+
+    fetch(this.action.replace("/ask", "/analyze"), {
+      method: "POST",
+      body: formData,
+    }).then(response => {
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+
+      function read() {
+        reader.read().then(({ done, value }) => {
+          if (done) return;
+          $output.append(decoder.decode(value));
+          read();
+        });
+      }
+
+      read();
+    });
+  });
+});
+</script>
   {% else %}
     <p class="usa-prose">No content for this subsection.</p>
   {% endif %}

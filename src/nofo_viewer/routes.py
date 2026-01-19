@@ -1,23 +1,32 @@
 from __future__ import annotations
 
 import json
+import os
 import uuid
 from typing import Any
 
 from cachetools import TTLCache
+from dotenv import load_dotenv
 from flask import (
     Blueprint,
+    Response,
     flash,
     redirect,
     render_template,
     request,
+    stream_with_context,
     url_for,
 )
+from openai import OpenAI
 
 from .nofo_schema import validate_nofo_minimal
 from .nofo_utils import normalize_nofo
 
+load_dotenv()
+
 bp = Blueprint("routes", __name__)
+openai_client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
+
 
 # token -> nofo dict, auto-expires after ttl seconds
 _NOFO_CACHE: TTLCache[str, dict[str, Any]] = TTLCache(
@@ -146,3 +155,49 @@ def subsection_ask(token: str, subsection_html_id: str):
             "routes.subsection_view", token=token, subsection_html_id=subsection_html_id
         )
     )
+
+
+@bp.post("/nofo/<token>/subsection/<subsection_html_id>/analyze")
+def analyze_subsection(token: str, subsection_html_id: str):
+    nofo = _NOFO_CACHE.get(token)
+    if not nofo:
+        return "Expired NOFO", 404
+
+    found = _find_subsection(nofo, subsection_html_id)
+    if not found:
+        return "Subsection not found", 404
+
+    _, subsection = found
+
+    body = (subsection.get("body") or "").strip()
+    if not body:
+        return "No body text", 400
+
+    fkscore = request.form.get("fkscore")
+    reading_level = request.form.get("reading_level")
+
+    prompt = f"""
+Here is a segment of text that has a Flesch-Kincaid score of {fkscore}
+with a reading level of {reading_level}.
+
+This text is for a Notice of Opportunity document that will be posted on Grants.gov.
+
+Analyze why this text has the reading level that it does and propose two concrete
+ways to simplify it, while preserving current meaning. Use plainlanguage.gov
+principles where possible.
+
+TEXT:
+{body}
+""".strip()
+
+    def stream():
+        with openai_client.responses.stream(
+            model="gpt-5-mini",
+            input=prompt,
+        ) as response:
+            for event in response:
+                if event.type == "response.output_text.delta":
+                    yield event.delta
+            yield "\n"
+
+    return Response(stream_with_context(stream()), mimetype="text/plain")

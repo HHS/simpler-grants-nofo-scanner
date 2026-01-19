@@ -8,7 +8,6 @@ import markdown as md
 from bs4 import BeautifulSoup
 from markupsafe import Markup
 
-
 ALLOWED_TAGS: list[str] = [
     "a",
     "abbr",

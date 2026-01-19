@@ -15,9 +15,18 @@ fkscore = "^2.0.1"
 beautifulsoup4 = "^4.14.3"
 cachetools = "^6.2.4"
 gunicorn = "^23.0.0"
+openai = "^2.15.0"
+python-dotenv = "^1.2.1"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.0.2"
+isort = "^7.0.0"
+
+[tool.isort]
+profile = "black"
+line_length = 88
+known_first_party = ["nofo-viewer"]
+combine_as_imports = true
 
 [tool.poetry.scripts]
 dev = "nofo_viewer.app:dev"
