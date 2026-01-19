@@ -32,6 +32,7 @@ combine_as_imports = true
 [tool.poetry.scripts]
 dev = "nofo_viewer.app:dev"
 start = "nofo_viewer.app:start"
+test = "pytest:main"
 
 [build-system]
 requires = ["poetry-core"]
