@@ -30,7 +30,7 @@
 
     <hr class="usa-divider">
 
-    <form class="usa-form" method="post" action="{{ url_for('routes.subsection_ask', token=token, subsection_html_id=subsection.html_id) }}">
+    <form class="usa-form" method="post" action="{{ url_for('routes.subsection_query', token=token, subsection_html_id=subsection.html_id) }}">
       <label class="usa-label" for="question">Ask about this subsection</label>
       <input class="usa-input" id="question" name="question" type="text" placeholder="e.g., Suggest a simpler rewrite, but keep the term “zoonotic”">
       <button class="usa-button margin-top-1" type="submit">Ask</button>
@@ -45,7 +45,7 @@
 
     <script src="https://code.jquery.com/jquery-4.0.0-beta.min.js"></script>
 
-    <script>
+   <script>
 $(function () {
   const $form = $(".usa-form");
   const $output = $("#analysis-output");
@@ -59,22 +59,61 @@ $(function () {
     formData.append("fkscore", "{{ subsection.body | plaintext | fkscore('readability') }}");
     formData.append("reading_level", "{{ subsection.body | plaintext | fkscore('read_grade') }}");
 
-    fetch(this.action.replace("/ask", "/analyze"), {
+    let fullMarkdown = "";
+
+    fetch(this.action, {
       method: "POST",
       body: formData,
+      headers: {
+        "X-Requested-With": "XMLHttpRequest"
+      }
     }).then(response => {
+      if (!response.ok) {
+        $output.text("Request failed: " + response.status);
+        return;
+      }
+
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
 
       function read() {
-        reader.read().then(({ done, value }) => {
-          if (done) return;
-          $output.append(decoder.decode(value));
+        reader.read().then(async ({ done, value }) => {
+          if (done) {
+            // Stream is complete: ask server to render markdown into HTML
+            try {
+              const htmlResp = await fetch("/render-markdown", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ markdown: fullMarkdown })
+              });
+
+              if (htmlResp.ok) {
+                const html = await htmlResp.text();
+                $output.html(html);
+              } else {
+                // Fallback: keep raw markdown
+                $output.text(fullMarkdown);
+              }
+            } catch (err) {
+              $output.text(fullMarkdown);
+            }
+            return;
+          }
+
+          const chunk = decoder.decode(value, { stream: true });
+          fullMarkdown += chunk;
+
+          // While streaming: show plain text (markdown) so user sees progress
+          // (We avoid partial markdown-to-HTML rendering because it can break)
+          $output.text(fullMarkdown);
+
           read();
         });
       }
 
       read();
+    }).catch(err => {
+      $output.text("Request error: " + err);
     });
   });
 });

@@ -4,7 +4,6 @@
   - preload 2 prompts
   - custom prompt
   - floating "ask" search bar
-  - stream answers in markdown
   - answer context? (not yet)
   - separate JS file
 - list of most complex subsections
@@ -16,6 +15,7 @@
 
 - page layout for 1 subsection
   - get it to return anything
+  - stream answers in markdown
 - fix the UI please
 - can we dockerize it
 - silence the fkscore warning

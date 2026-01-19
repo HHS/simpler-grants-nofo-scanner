@@ -19,6 +19,7 @@ from flask import (
 )
 from openai import OpenAI
 
+from .markdown_utils import markdown_to_html
 from .nofo_schema import validate_nofo_minimal
 from .nofo_utils import normalize_nofo
 
@@ -131,34 +132,12 @@ def subsection_view(token: str, subsection_html_id: str):
     )
 
 
-@bp.post("/nofo/<token>/subsection/<subsection_html_id>/ask")
-def subsection_ask(token: str, subsection_html_id: str):
-    nofo, resp = _get_nofo_or_redirect(token)
-    if resp:
-        return resp
+@bp.post("/nofo/<token>/subsection/<subsection_html_id>/query")
+def subsection_query(token: str, subsection_html_id: str):
+    # "Ajax only" guard (best-effort)
+    if request.headers.get("X-Requested-With") != "XMLHttpRequest":
+        return "This endpoint is for Ajax requests only.", 400
 
-    question = (request.form.get("question") or "").strip()
-    if not question:
-        flash("Type something to ask.")
-        return redirect(
-            url_for(
-                "routes.subsection_view",
-                token=token,
-                subsection_html_id=subsection_html_id,
-            )
-        )
-
-    # Stub for now
-    flash(f"Ask is not implemented yet. You asked: {question}")
-    return redirect(
-        url_for(
-            "routes.subsection_view", token=token, subsection_html_id=subsection_html_id
-        )
-    )
-
-
-@bp.post("/nofo/<token>/subsection/<subsection_html_id>/analyze")
-def analyze_subsection(token: str, subsection_html_id: str):
     nofo = _NOFO_CACHE.get(token)
     if not nofo:
         return "Expired NOFO", 404
@@ -186,6 +165,8 @@ Analyze why this text has the reading level that it does and propose two concret
 ways to simplify it, while preserving current meaning. Use plainlanguage.gov
 principles where possible.
 
+Return your answer in Markdown (use headings and bullet points).
+
 TEXT:
 {body}
 """.strip()
@@ -201,3 +182,18 @@ TEXT:
             yield "\n"
 
     return Response(stream_with_context(stream()), mimetype="text/plain")
+
+
+@bp.post("/render-markdown")
+def render_markdown():
+    """
+    Takes { markdown: "..." } and returns rendered HTML.
+    Use this after streaming completes.
+    """
+    data = request.get_json(silent=True) or {}
+    md_text = (data.get("markdown") or "").strip()
+    if not md_text:
+        return "", 400
+
+    html = markdown_to_html(md_text)
+    return Response(str(html), mimetype="text/html")
