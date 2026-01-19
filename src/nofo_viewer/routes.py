@@ -22,6 +22,13 @@ from openai import OpenAI
 from .markdown_utils import markdown_to_html
 from .nofo_schema import validate_nofo_minimal
 from .nofo_utils import normalize_nofo
+from .prompts import (
+    DEFAULT_PROMPT_KEY,
+    MAX_CUSTOM_PROMPT_CHAR_LENGTH,
+    build_final_prompt,
+    preset_prompts_as_json,
+    get_prompt,
+)
 
 load_dotenv()
 
@@ -110,29 +117,6 @@ def nofo_view(token: str):
     )
 
 
-PRESET_PROMPTS: dict[str, dict[str, str]] = {
-    "analyze_complexity": {
-        "label": "Analyze what makes this section complex",
-        "prompt": (
-            "Analyze why this text has the reading level that it does. "
-            "Use plainlanguage.gov principles. Respond in 300 words or less."
-        ),
-    },
-    "plain_language_alternatives": {
-        "label": "Suggest plain language alternatives for this section",
-        "prompt": (
-            "Suggest 'simpler' alternative phrases for this text. "
-            "Add 2-3 explanatory bullet points describing significant changes. "
-            "Respond in 500 words or less."
-        ),
-    },
-    "custom": {
-        "label": "Enter a custom prompt",
-        "prompt": "",
-    },
-}
-
-
 @bp.get("/nofo/<token>/subsection/<subsection_html_id>")
 def subsection_view(token: str, subsection_html_id: str):
     nofo, resp = _get_nofo_or_redirect(token)
@@ -152,8 +136,9 @@ def subsection_view(token: str, subsection_html_id: str):
         nofo=nofo,
         section=section,
         subsection=subsection,
-        preset_prompts=PRESET_PROMPTS,
-        default_prompt_key="analyze_complexity",
+        preset_prompts=preset_prompts_as_json(),
+        default_prompt_key=DEFAULT_PROMPT_KEY,
+        max_custom_prompt_char_length=MAX_CUSTOM_PROMPT_CHAR_LENGTH,
     )
 
 
@@ -179,31 +164,23 @@ def subsection_query(token: str, subsection_html_id: str):
     fkscore = (request.form.get("fkscore") or "").strip()
     reading_level = (request.form.get("reading_level") or "").strip()
 
-    prompt_key = (request.form.get("prompt_key") or "").strip() or "analyze_complexity"
-    prompt_text = (request.form.get("prompt") or "").strip()
+    prompt_key = request.form.get("prompt_key")
+    prompt_text = request.form.get("prompt")
 
-    # If user didn’t send prompt text (e.g., textarea disabled), fall back to preset
-    preset = PRESET_PROMPTS.get(prompt_key) or PRESET_PROMPTS["analyze_complexity"]
-    if not prompt_text:
-        prompt_text = (preset.get("prompt") or "").strip()
+    _, prompt_text = get_prompt(prompt_key, prompt_text)
 
     if not prompt_text:
-        return "Missing prompt", 400
+        return "No prompt text", 400
 
-    final_prompt = f"""
-Here is a segment of text that has a Flesch-Kincaid score of {fkscore}
-with a reading level of {reading_level}.
+    if len(prompt_text) > MAX_CUSTOM_PROMPT_CHAR_LENGTH:
+        return "Custom prompt is too long", 400
 
-This text is for a Notice of Opportunity document that will be posted on Grants.gov.
-
-TEXT:
-{body}
-
-INSTRUCTION:
-{prompt_text}
-
-Return your answer in Markdown: use headings (no h1s or h2s) and bullet points.
-""".strip()
+    final_prompt = build_final_prompt(
+        body=body,
+        fkscore=fkscore,
+        reading_level=reading_level,
+        instruction=prompt_text,
+    )
 
     def stream():
         with openai_client.responses.stream(

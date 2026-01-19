@@ -3,9 +3,16 @@
 - page layout for 1 subsection
   - preload 2 prompts
   - custom prompt
-  - floating "ask" search bar
   - answer context? (not yet)
   - separate JS file
+  - refactor prompt management
+  - refactor the JS
+  - make the UI actually look nice
+  - multiple messages are allowed
+  - floating "ask" search bar
+  - tests for prompts
+  - loading horse
+- error pages
 - list of most complex subsections
 - tests for filters
 - hit the API
