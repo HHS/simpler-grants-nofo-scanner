@@ -21,6 +21,7 @@ python-dotenv = "^1.2.1"
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.0.2"
 isort = "^7.0.0"
+black = "^26.1.0"
 
 [tool.isort]
 profile = "black"
