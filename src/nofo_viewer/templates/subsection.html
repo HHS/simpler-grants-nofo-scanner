@@ -30,25 +30,99 @@
 
     <hr class="usa-divider">
 
-    <form class="usa-form" method="post" action="{{ url_for('routes.subsection_query', token=token, subsection_html_id=subsection.html_id) }}">
-      <label class="usa-label" for="question">Ask about this subsection</label>
-      <input class="usa-input" id="question" name="question" type="text" placeholder="e.g., Suggest a simpler rewrite, but keep the term “zoonotic”">
-      <button class="usa-button margin-top-1" type="submit">Ask</button>
-      <p class="usa-hint">Stubbed for now — this will just flash your question.</p>
-    </form>
+<form class="usa-form" id="ai-form" method="post"
+      action="{{ url_for('routes.subsection_query', token=token, subsection_html_id=subsection.html_id) }}">
 
-    <div id="analysis-output"
+  <fieldset class="usa-fieldset">
+    <legend class="usa-legend">Ask about this subsection</legend>
+
+    <div class="usa-radio">
+      <input class="usa-radio__input" id="prompt-choice-1" type="radio"
+             name="prompt_key" value="analyze_complexity"
+             {% if default_prompt_key == "analyze_complexity" %}checked{% endif %}>
+      <label class="usa-radio__label" for="prompt-choice-1">
+        {{ preset_prompts["analyze_complexity"]["label"] }}
+      </label>
+    </div>
+
+    <div class="usa-radio">
+      <input class="usa-radio__input" id="prompt-choice-2" type="radio"
+             name="prompt_key" value="plain_language_alternatives"
+             {% if default_prompt_key == "plain_language_alternatives" %}checked{% endif %}>
+      <label class="usa-radio__label" for="prompt-choice-2">
+        {{ preset_prompts["plain_language_alternatives"]["label"] }}
+      </label>
+    </div>
+
+    <div class="usa-radio">
+      <input class="usa-radio__input" id="prompt-choice-3" type="radio"
+             name="prompt_key" value="custom"
+             {% if default_prompt_key == "custom" %}checked{% endif %}>
+      <label class="usa-radio__label" for="prompt-choice-3">
+        {{ preset_prompts["custom"]["label"] }}
+      </label>
+    </div>
+  </fieldset>
+
+  <details class="margin-top-2" id="prompt-details">
+    <summary>See prompt</summary>
+
+    <label class="usa-label margin-top-2" for="prompt-textarea">Prompt</label>
+    <div class="usa-hint" id="prompt-hint">
+      Option 1 and 2 use preloaded prompts. Choose “custom” to edit.
+    </div>
+
+    <textarea class="usa-textarea" id="prompt-textarea" rows="6"
+              aria-describedby="prompt-hint"></textarea>
+  </details>
+
+  <button class="usa-button margin-top-2" type="submit">Ask</button>
+</form>
+
+<div id="analysis-output"
      class="usa-prose margin-top-3 padding-3 bg-base-lightest radius-md"
      aria-live="polite"
      hidden>
-    </div>
+</div>
 
-    <script src="https://code.jquery.com/jquery-4.0.0-beta.min.js"></script>
+<script src="https://code.jquery.com/jquery-4.0.0-beta.min.js"></script>
 
-   <script>
+<script>
 $(function () {
-  const $form = $(".usa-form");
+  const $form = $("#ai-form");
   const $output = $("#analysis-output");
+
+  const $details = $("#prompt-details");
+  const detailsEl = $details.get(0);
+
+  const $textarea = $("#prompt-textarea");
+
+  // Prompts from server
+  const PRESET_PROMPTS = JSON.parse('{{ preset_prompts | tojson | safe }}');
+  const DEFAULT_KEY = JSON.parse('{{ default_prompt_key | tojson | safe }}');
+
+  function setPromptUI(promptKey) {
+    const preset = PRESET_PROMPTS[promptKey] || PRESET_PROMPTS["analyze_complexity"];
+
+    if (promptKey === "custom") {
+      $textarea.prop("disabled", false);
+      $textarea.val(""); // start empty
+      if (detailsEl) detailsEl.open = true; // auto-open details
+      $textarea.trigger("focus");
+    } else {
+      $textarea.val(preset.prompt || "");
+      $textarea.prop("disabled", true); // requirement: disabled for presets
+      // do NOT force details open; user can open manually
+    }
+  }
+
+  // Initialize UI on load
+  setPromptUI(DEFAULT_KEY);
+
+  // Radio change handler
+  $form.on("change", "input[name='prompt_key']", function () {
+    setPromptUI(this.value);
+  });
 
   $form.on("submit", function (e) {
     e.preventDefault();
@@ -56,17 +130,27 @@ $(function () {
     $output.empty().removeAttr("hidden");
 
     const formData = new FormData(this);
+
+    // FK stats
     formData.append("fkscore", "{{ subsection.body | plaintext | fkscore('readability') }}");
     formData.append("reading_level", "{{ subsection.body | plaintext | fkscore('read_grade') }}");
+
+    // ✅ Critical: textarea may be disabled (won’t submit), so always append prompt text
+    const selectedKey = ($form.find("input[name='prompt_key']:checked").val() || "analyze_complexity");
+    formData.set("prompt_key", selectedKey);
+
+    if (selectedKey === "custom") {
+      formData.set("prompt", ($textarea.val() || "").trim());
+    } else {
+      formData.set("prompt", (PRESET_PROMPTS[selectedKey]?.prompt || "").trim());
+    }
 
     let fullMarkdown = "";
 
     fetch(this.action, {
       method: "POST",
       body: formData,
-      headers: {
-        "X-Requested-With": "XMLHttpRequest"
-      }
+      headers: { "X-Requested-With": "XMLHttpRequest" }
     }).then(response => {
       if (!response.ok) {
         $output.text("Request failed: " + response.status);
@@ -79,7 +163,6 @@ $(function () {
       function read() {
         reader.read().then(async ({ done, value }) => {
           if (done) {
-            // Stream is complete: ask server to render markdown into HTML
             try {
               const htmlResp = await fetch("/render-markdown", {
                 method: "POST",
@@ -91,7 +174,6 @@ $(function () {
                 const html = await htmlResp.text();
                 $output.html(html);
               } else {
-                // Fallback: keep raw markdown
                 $output.text(fullMarkdown);
               }
             } catch (err) {
@@ -102,11 +184,7 @@ $(function () {
 
           const chunk = decoder.decode(value, { stream: true });
           fullMarkdown += chunk;
-
-          // While streaming: show plain text (markdown) so user sees progress
-          // (We avoid partial markdown-to-HTML rendering because it can break)
           $output.text(fullMarkdown);
-
           read();
         });
       }

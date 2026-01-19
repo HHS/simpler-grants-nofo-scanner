@@ -110,6 +110,29 @@ def nofo_view(token: str):
     )
 
 
+PRESET_PROMPTS: dict[str, dict[str, str]] = {
+    "analyze_complexity": {
+        "label": "Analyze what makes this section complex",
+        "prompt": (
+            "Analyze why this text has the reading level that it does. "
+            "Use plainlanguage.gov principles. Respond in 300 words or less."
+        ),
+    },
+    "plain_language_alternatives": {
+        "label": "Suggest plain language alternatives for this section",
+        "prompt": (
+            "Suggest 'simpler' alternative phrases for this text. "
+            "Add 2-3 explanatory bullet points describing significant changes. "
+            "Respond in 500 words or less."
+        ),
+    },
+    "custom": {
+        "label": "Enter a custom prompt",
+        "prompt": "",
+    },
+}
+
+
 @bp.get("/nofo/<token>/subsection/<subsection_html_id>")
 def subsection_view(token: str, subsection_html_id: str):
     nofo, resp = _get_nofo_or_redirect(token)
@@ -129,12 +152,13 @@ def subsection_view(token: str, subsection_html_id: str):
         nofo=nofo,
         section=section,
         subsection=subsection,
+        preset_prompts=PRESET_PROMPTS,
+        default_prompt_key="analyze_complexity",
     )
 
 
 @bp.post("/nofo/<token>/subsection/<subsection_html_id>/query")
 def subsection_query(token: str, subsection_html_id: str):
-    # "Ajax only" guard (best-effort)
     if request.headers.get("X-Requested-With") != "XMLHttpRequest":
         return "This endpoint is for Ajax requests only.", 400
 
@@ -152,29 +176,39 @@ def subsection_query(token: str, subsection_html_id: str):
     if not body:
         return "No body text", 400
 
-    fkscore = request.form.get("fkscore")
-    reading_level = request.form.get("reading_level")
+    fkscore = (request.form.get("fkscore") or "").strip()
+    reading_level = (request.form.get("reading_level") or "").strip()
 
-    prompt = f"""
+    prompt_key = (request.form.get("prompt_key") or "").strip() or "analyze_complexity"
+    prompt_text = (request.form.get("prompt") or "").strip()
+
+    # If user didn’t send prompt text (e.g., textarea disabled), fall back to preset
+    preset = PRESET_PROMPTS.get(prompt_key) or PRESET_PROMPTS["analyze_complexity"]
+    if not prompt_text:
+        prompt_text = (preset.get("prompt") or "").strip()
+
+    if not prompt_text:
+        return "Missing prompt", 400
+
+    final_prompt = f"""
 Here is a segment of text that has a Flesch-Kincaid score of {fkscore}
 with a reading level of {reading_level}.
 
 This text is for a Notice of Opportunity document that will be posted on Grants.gov.
 
-Analyze why this text has the reading level that it does and propose two concrete
-ways to simplify it, while preserving current meaning. Use plainlanguage.gov
-principles where possible.
-
-Return your answer in Markdown (use headings and bullet points).
-
 TEXT:
 {body}
+
+INSTRUCTION:
+{prompt_text}
+
+Return your answer in Markdown: use headings (no h1s or h2s) and bullet points.
 """.strip()
 
     def stream():
         with openai_client.responses.stream(
             model="gpt-5-mini",
-            input=prompt,
+            input=final_prompt,
         ) as response:
             for event in response:
                 if event.type == "response.output_text.delta":
