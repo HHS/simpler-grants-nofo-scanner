@@ -166,7 +166,10 @@ $(function () {
             try {
               const htmlResp = await fetch("/render-markdown", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                 headers: {
+                  "Content-Type": "application/json",
+                  "X-Requested-With": "XMLHttpRequest"
+                },
                 body: JSON.stringify({ markdown: fullMarkdown })
               });
 

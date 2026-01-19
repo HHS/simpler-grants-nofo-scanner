@@ -1,8 +1,6 @@
-# prompts.py
 from __future__ import annotations
 
 from dataclasses import dataclass
-
 
 DEFAULT_PROMPT_KEY = "analyze_complexity"
 MAX_CUSTOM_PROMPT_CHAR_LENGTH = 1000

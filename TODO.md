@@ -1,17 +1,14 @@
 # TODO
 
 - page layout for 1 subsection
-  - preload 2 prompts
-  - custom prompt
   - answer context? (not yet)
   - separate JS file
-  - refactor prompt management
   - refactor the JS
   - make the UI actually look nice
   - multiple messages are allowed
   - floating "ask" search bar
   - tests for prompts
-  - loading horse
+  - loading horse + button inactive
 - error pages
 - list of most complex subsections
 - tests for filters
@@ -23,6 +20,9 @@
 - page layout for 1 subsection
   - get it to return anything
   - stream answers in markdown
+  - preload 2 prompts
+  - custom prompt
+  - refactor prompt management
 - fix the UI please
 - can we dockerize it
 - silence the fkscore warning

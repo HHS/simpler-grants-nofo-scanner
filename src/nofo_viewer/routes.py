@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 from flask import (
     Blueprint,
     Response,
+    abort,
     flash,
     redirect,
     render_template,
@@ -19,6 +20,7 @@ from flask import (
 )
 from openai import OpenAI
 
+from .decorators import ajax_only
 from .markdown_utils import markdown_to_html
 from .nofo_schema import validate_nofo_minimal
 from .nofo_utils import normalize_nofo
@@ -26,21 +28,48 @@ from .prompts import (
     DEFAULT_PROMPT_KEY,
     MAX_CUSTOM_PROMPT_CHAR_LENGTH,
     build_final_prompt,
-    preset_prompts_as_json,
     get_prompt,
+    preset_prompts_as_json,
 )
+
+# =============================================================================
+# App setup
+# =============================================================================
+
 
 load_dotenv()
 
 bp = Blueprint("routes", __name__)
 openai_client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 
+# =============================================================================
+# Constants / configuration
+# =============================================================================
+
+CACHE_MAXSIZE = 500
+CACHE_TTL_SECONDS = 60 * 60 * 24
+OPENAI_MODEL = "gpt-5-mini"
 
 # token -> nofo dict, auto-expires after ttl seconds
 _NOFO_CACHE: TTLCache[str, dict[str, Any]] = TTLCache(
-    maxsize=500,  # cap memory growth
-    ttl=60 * 60 * 24,  # links can live for 24 hours
+    maxsize=CACHE_MAXSIZE,  # cap memory growth
+    ttl=CACHE_TTL_SECONDS,  # links can live for 24 hours
 )
+
+# =============================================================================
+# Helper functions
+# =============================================================================
+
+
+def _find_section_and_subsection(nofo: dict[str, Any], subsection_html_id: str):
+    """
+    Returns (section, subsection) if found, else None.
+    """
+    for section in nofo.get("sections", []) or []:
+        for subsection in section.get("subsections", []) or []:
+            if (subsection.get("html_id") or "") == subsection_html_id:
+                return section, subsection
+    return None
 
 
 def _get_nofo_or_redirect(token: str):
@@ -51,15 +80,45 @@ def _get_nofo_or_redirect(token: str):
     return nofo, None
 
 
-def _find_subsection(nofo: dict[str, Any], subsection_html_id: str):
+def _get_subsection_or_redirect(
+    nofo: dict[str, Any], token: str, subsection_html_id: str
+):
     """
-    Returns (section, subsection) if found, else None.
+    For HTML routes: return ((section, subsection), None) OR (None, redirect_response)
+    so you keep flash+redirect UX.
     """
-    for section in nofo.get("sections", []) or []:
-        for subsection in section.get("subsections", []) or []:
-            if (subsection.get("html_id") or "") == subsection_html_id:
-                return section, subsection
-    return None
+    found = _find_section_and_subsection(nofo, subsection_html_id)
+    if not found:
+        flash("That subsection was not found in this NOFO.")
+        return None, redirect(url_for("routes.nofo_view", token=token))
+    return found, None
+
+
+def _get_nofo_or_404(token: str) -> dict[str, Any]:
+    """
+    For API/Ajax routes: return NOFO or raise a 404.
+    """
+    nofo = _NOFO_CACHE.get(token)
+    if not nofo:
+        abort(404, description="Expired NOFO")
+    return nofo
+
+
+def _get_subsection_or_404(
+    nofo: dict[str, Any], subsection_html_id: str
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """
+    For API/Ajax routes: return (section, subsection) or raise a 404.
+    """
+    found = _find_section_and_subsection(nofo, subsection_html_id)
+    if not found:
+        abort(404, description="Subsection not found")
+    return found
+
+
+# =============================================================================
+# Routes (HTML pages)
+# =============================================================================
 
 
 @bp.get("/")
@@ -123,10 +182,9 @@ def subsection_view(token: str, subsection_html_id: str):
     if resp:
         return resp
 
-    found = _find_subsection(nofo, subsection_html_id)
-    if not found:
-        flash("That subsection was not found in this NOFO.")
-        return redirect(url_for("routes.nofo_view", token=token))
+    found, resp = _get_subsection_or_redirect(nofo, token, subsection_html_id)
+    if resp:
+        return resp
 
     section, subsection = found
 
@@ -142,20 +200,16 @@ def subsection_view(token: str, subsection_html_id: str):
     )
 
 
+# =============================================================================
+# Routes (Ajax / API)
+# =============================================================================
+
+
 @bp.post("/nofo/<token>/subsection/<subsection_html_id>/query")
+@ajax_only
 def subsection_query(token: str, subsection_html_id: str):
-    if request.headers.get("X-Requested-With") != "XMLHttpRequest":
-        return "This endpoint is for Ajax requests only.", 400
-
-    nofo = _NOFO_CACHE.get(token)
-    if not nofo:
-        return "Expired NOFO", 404
-
-    found = _find_subsection(nofo, subsection_html_id)
-    if not found:
-        return "Subsection not found", 404
-
-    _, subsection = found
+    nofo = _get_nofo_or_404(token)
+    _, subsection = _get_subsection_or_404(nofo, subsection_html_id)
 
     body = (subsection.get("body") or "").strip()
     if not body:
@@ -184,7 +238,7 @@ def subsection_query(token: str, subsection_html_id: str):
 
     def stream():
         with openai_client.responses.stream(
-            model="gpt-5-mini",
+            model=OPENAI_MODEL,
             input=final_prompt,
         ) as response:
             for event in response:
@@ -196,6 +250,7 @@ def subsection_query(token: str, subsection_html_id: str):
 
 
 @bp.post("/render-markdown")
+@ajax_only
 def render_markdown():
     """
     Takes { markdown: "..." } and returns rendered HTML.
