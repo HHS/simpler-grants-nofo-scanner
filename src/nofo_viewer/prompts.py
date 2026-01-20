@@ -18,17 +18,20 @@ PRESET_PROMPTS: dict[str, PromptOption] = {
         key="analyze_complexity",
         label="Analyze what makes this section complex",
         prompt=(
-            "Analyze why this text has the reading level that it does. "
-            "Use plainlanguage.gov principles. Respond in 300 words or less."
+            "Analyze why this specific text has the reading level that it does. "
+            "Point out areas where the text fails to meet the Digital.gov Principles of plain language. "
+            "Respond in 250 words or less."
         ),
     ),
     "plain_language_alternatives": PromptOption(
         key="plain_language_alternatives",
         label="Suggest plain language alternatives for this section",
         prompt=(
-            "Suggest 'simpler' alternative phrases for this text. "
-            "Add 2-3 explanatory bullet points describing significant changes. "
-            "Respond in 500 words or less."
+            "Suggest simpler alternative phrases for this text. "
+            "Use a before/after table for simple side-by-side comparison. "
+            "One table per change, please, with a concise explanation of the improvent below each table. "
+            "Summarize key changes at the end with 2-3 explanatory bullet points describing significant changes. "
+            "Respond in 450 words or less."
         ),
     ),
     "custom": PromptOption(

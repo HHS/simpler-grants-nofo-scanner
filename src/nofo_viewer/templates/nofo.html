@@ -25,11 +25,11 @@
   {% for section in sections %}
     <section id="{{ section.html_id }}" >
 
-      <h2 class="usa-heading-lg section-heading">{{ section.name }}</h2>
+      <h2 class="section-heading">{{ section.name }}</h2>
 
       {{ fkStats(section, section.html_id + "-stats", "Statistics for " + section.name) }}
 
-      <table class="usa-table usa-table--sticky-header">
+      <table class="usa-table usa-table--sticky-header width-full">
         <thead>
           <tr>
             <th class="width-5">FK&nbsp;score</th>

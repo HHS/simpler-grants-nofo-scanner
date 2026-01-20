@@ -27,6 +27,20 @@ h1 {
   font-size: 2.35rem;
 }
 
+details summary {
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.usa-summary-box.usa-summary-box--subdued {
+  background-color: #ffffff;
+  border: 1.5px #adadad solid;
+  padding: 1rem 1.5rem;
+}
+
 .nofo-metadata {
   color: #3d4551;
   gap: 10px;
@@ -48,7 +62,7 @@ h1 {
 .section-heading {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 10;
   background: white;
   margin: 0;
   padding: 20px 0;
@@ -70,16 +84,23 @@ h1 {
 .usa-table {
   z-index: 15;
   margin-top: 0;
+
+  thead td,
+  tfoot td,
+  th {
+    background-color: #f0f0f0;
+  }
 }
 
 .usa-table.usa-table--sticky-header {
   border-collapse: initial;
   border-top: none;
+  z-index: 15;
 
   > thead {
     position: sticky;
-    top: 67.5px;
-    z-index: 10;
+    top: 67px;
+    z-index: 14;
   }
 
   th {
@@ -121,6 +142,7 @@ h1 {
 
 .subsection-pre {
   box-shadow: inset 0 1px 4px 0 rgba(0, 0, 0, 0.1);
+  border: 1.5px #adadad solid;
 
   &.usa-prose > p,
   &.usa-prose > ul li,
@@ -129,6 +151,19 @@ h1 {
   }
 
   > p:first-child {
+    margin-top: 0;
+  }
+}
+
+.ai-form--container {
+  border-width: 1.5px;
+  form.usa-form,
+  legend {
+    max-width: none;
+    width: 100%;
+  }
+
+  .usa-form .usa-button {
     margin-top: 0;
   }
 }

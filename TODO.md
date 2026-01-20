@@ -4,7 +4,6 @@
   - answer context? (not yet)
   - separate JS file
   - refactor the JS
-  - make the UI actually look nice
   - multiple messages are allowed
   - floating "ask" search bar
   - tests for prompts
@@ -23,6 +22,7 @@
   - preload 2 prompts
   - custom prompt
   - refactor prompt management
+  - make the UI actually look nice
 - fix the UI please
 - can we dockerize it
 - silence the fkscore warning
