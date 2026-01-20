@@ -2,6 +2,10 @@
 {% from "macros/fk_stats.njk" import fkStats %}
 {% block title %}Review — {{ nofo.title }}{% endblock %}
 
+{% block header_js %}
+  <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
+{% endblock %}
+
 {% block content %}
   <p class="margin-top-0">
     <a href="{{ url_for('routes.nofo_view', token=token) }}#{{ subsection.html_id }}">← Back</a>
@@ -81,185 +85,28 @@
       </form>
     </div>
 
-  <div id="analysis-output"
-      class="margin-top-4"
-      aria-live="polite"
-      hidden>
-    <ul id="analysis-messages" class="analysis-messages usa-list--unstyled width-tablet-lg">
-    </ul>
-  </div>
-
-<script src="https://code.jquery.com/jquery-4.0.0-beta.min.js"></script>
-
-<script>
-$(function () {
-  const $form = $("#ai-form");
-  const $output = $("#analysis-output");
-
-  const $details = $("#prompt-details");
-  const detailsEl = $details.get(0);
-
-  const $textarea = $("#prompt-textarea");
-  const $hint = $("#prompt-hint");
-
-  // Prompts from server
-  const PRESET_PROMPTS = JSON.parse('{{ preset_prompts | tojson | safe }}');
-  const DEFAULT_KEY = JSON.parse('{{ default_prompt_key | tojson | safe }}');
-
-  function setPromptUI(promptKey) {
-    const preset = PRESET_PROMPTS[promptKey] || PRESET_PROMPTS["analyze_complexity"];
-
-    // ✅ Update hint text depending on selected option
-    if ((preset.prompt || "").trim()) {
-      $hint.text(`This is the prompt for "${preset.label}"`);
-    } else {
-      $hint.text("Add your custom prompt. Include an approximate answer length.");
-    }
-
-    if (promptKey === "custom") {
-      $textarea.prop("disabled", false);
-      $textarea.val(""); // start empty
-      if (detailsEl) detailsEl.open = true; // auto-open details
-      $textarea.trigger("focus");
-    } else {
-      $textarea.val(preset.prompt || "");
-      $textarea.prop("disabled", true);
-    }
-  }
-
-  // Initialize UI on load
-  setPromptUI(DEFAULT_KEY);
-
-  // Radio change handler
-  $form.on("change", "input[name='prompt_key']", function () {
-    setPromptUI(this.value);
-  });
-
-  $form.on("submit", function (e) {
-    e.preventDefault();
-
-    $form.addClass("ai-form--loading")
-    $output.removeAttr("hidden");
-
-    const $list = $("#analysis-messages");
-
-    // Create a new message LI at the TOP
-    const start = Date.now();
-    const timestamp = new Date().toLocaleString();
-
-    const $li = $(`
-      <li class="analysis-messages--message">
-        <div class="js-ts--container"><span class="js-ts"></span></div>
-        <div class="js-dur--container">Duration: <span class="js-dur"></span></div>
-        <hr>
-        <div class="js-msg usa-prose">
-          <img
-            src="{{ url_for('static', filename='img/loading-horse.gif') }}"
-            alt="Loading…"
-            class="ai-loading-gif"
-          >
-        </div>
-      </li>
-    `);
-
-    $li.find(".js-ts").text(timestamp);
-    $li.find(".js-dur").text("…");
-
-    const $msg = $li.find(".js-msg");
-
-    // Prepend (newest on top)
-    $list.prepend($li);
-
-    const formData = new FormData(this);
-
-    // FK stats
-    formData.append("fkscore", "{{ subsection.body | plaintext | fkscore('readability') }}");
-    formData.append("reading_level", "{{ subsection.body | plaintext | fkscore('read_grade') }}");
-
-    // ✅ Critical: textarea may be disabled (won’t submit), so always append prompt text
-    const selectedKey = ($form.find("input[name='prompt_key']:checked").val() || "analyze_complexity");
-    formData.set("prompt_key", selectedKey);
-
-    if (selectedKey === "custom") {
-      formData.set("prompt", ($textarea.val() || "").trim());
-    } else {
-      formData.set("prompt", (PRESET_PROMPTS[selectedKey]?.prompt || "").trim());
-    }
-
-    let fullMarkdown = "";
-    let hasStreamedText = false;
-
-    fetch(this.action, {
-      method: "POST",
-      body: formData,
-      headers: { "X-Requested-With": "XMLHttpRequest" }
-    }).then(response => {
-      if (!response.ok) {
-        $output.text("Request failed: " + response.status);
-        $li.find(".js-dur").text(((Date.now() - start) / 1000).toFixed(2) + "s");
-        $form.removeClass("ai-form--loading")
-        return;
-      }
-
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-
-      function read() {
-        reader.read().then(async ({ done, value }) => {
-          if (done) {
-            // Compute duration once stream completes
-            const durationSec = (Date.now() - start) / 1000;
-            $li.find(".js-dur").text(durationSec.toFixed(2) + "s");
-
-            try {
-              const htmlResp = await fetch("/render-markdown", {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  "X-Requested-With": "XMLHttpRequest"
-                },
-                body: JSON.stringify({ markdown: fullMarkdown })
-              });
-
-              if (htmlResp.ok) {
-                const html = await htmlResp.text();
-                $msg.html(html);
-              } else {
-                $msg.text(fullMarkdown);
-              }
-            } catch (err) {
-              $msg.text(fullMarkdown);
-            }
-            return;
-          }
-
-          const chunk = decoder.decode(value, { stream: true });
-          fullMarkdown += chunk;
-
-          // First real content: remove loading gif
-          if (!hasStreamedText && chunk.trim().length) {
-            hasStreamedText = true;
-            $msg.empty(); // clears the loading gif
-          }
-
-          // While streaming: show plaintext markdown progress in this message only
-          $msg.text(fullMarkdown);
-
-          read();
-          $form.removeClass("ai-form--loading")
-        });
-      }
-
-      read();
-    }).catch(err => {
-      $output.text("Request error: " + err);
-      $li.find(".js-dur").text(((Date.now() - start) / 1000).toFixed(2) + "s");
-      $form.removeClass("ai-form--loading")
-    });
-  });
-});
-</script>
+    <div id="analysis-output"
+        class="margin-top-4"
+        aria-live="polite"
+        hidden>
+      <ul id="analysis-messages" class="analysis-messages usa-list--unstyled width-tablet-lg">
+      </ul>
+    </div>
   {% else %}
     <p class="usa-prose">No content for this subsection.</p>
   {% endif %}
+{% endblock %}
+
+{% block footer_js %}
+  <script id="prompt-data" type="application/json">
+    {{ {
+      "presetPrompts": preset_prompts,
+      "defaultKey": default_prompt_key,
+      "fkScore": (subsection.body | plaintext | fkscore("readability")),
+      "readingLevel": (subsection.body | plaintext | fkscore("read_grade"))
+    } | tojson }}
+  </script>
+
+
+  <script src="{{ url_for('static', filename='js/subsection.js') }}"></script>
 {% endblock %}
