@@ -67,8 +67,8 @@
           <summary class="padding-105 text-primary">See prompt</summary>
 
           <div class="padding-x-3 padding-bottom-2">
-            <label class="usa-label margin-top-2" for="prompt-textarea">Prompt</label>
-            <textarea class="usa-textarea margin-bottom-05 border-width-2px height-10 maxw-tablet" id="prompt-textarea" aria-describedby="prompt-hint"></textarea>
+            <label class="usa-label margin-top-2" for="prompt-textarea" id="prompt-label">Prompt</label>
+            <textarea class="usa-textarea margin-bottom-05 border-width-2px height-15 maxw-tablet" id="prompt-textarea" aria-describedby="prompt-hint"></textarea>
             <div class="usa-hint" id="prompt-hint">
               Option 1 and 2 use preloaded prompts. Choose “custom” to edit.
             </div>
@@ -98,6 +98,7 @@ $(function () {
   const detailsEl = $details.get(0);
 
   const $textarea = $("#prompt-textarea");
+  const $hint = $("#prompt-hint");
 
   // Prompts from server
   const PRESET_PROMPTS = JSON.parse('{{ preset_prompts | tojson | safe }}');
@@ -106,6 +107,13 @@ $(function () {
   function setPromptUI(promptKey) {
     const preset = PRESET_PROMPTS[promptKey] || PRESET_PROMPTS["analyze_complexity"];
 
+    // ✅ Update hint text depending on selected option
+    if ((preset.prompt || "").trim()) {
+      $hint.text(`This is the prompt for "${preset.label}"`);
+    } else {
+      $hint.text("Add your custom prompt. Include an approximate answer length.");
+    }
+
     if (promptKey === "custom") {
       $textarea.prop("disabled", false);
       $textarea.val(""); // start empty
@@ -113,10 +121,10 @@ $(function () {
       $textarea.trigger("focus");
     } else {
       $textarea.val(preset.prompt || "");
-      $textarea.prop("disabled", true); // requirement: disabled for presets
-      // do NOT force details open; user can open manually
+      $textarea.prop("disabled", true);
     }
   }
+
 
   // Initialize UI on load
   setPromptUI(DEFAULT_KEY);
