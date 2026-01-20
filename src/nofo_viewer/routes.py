@@ -11,6 +11,7 @@ from flask import (
     Blueprint,
     Response,
     abort,
+    current_app,
     flash,
     redirect,
     render_template,
@@ -235,6 +236,12 @@ def subsection_query(token: str, subsection_html_id: str):
         reading_level=reading_level,
         instruction=prompt_text,
     )
+
+    if current_app.debug:
+        current_app.logger.debug(
+            "\n" + "=" * 80 + "\nFINAL PROMPT\n" + "=" * 80 + "\n%s\n",
+            final_prompt,
+        )
 
     def stream():
         with openai_client.responses.stream(

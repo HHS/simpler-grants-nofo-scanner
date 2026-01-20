@@ -2,8 +2,6 @@
 
 - page layout for 1 subsection
   - answer context? (not yet)
-  - separate JS file
-  - refactor the JS
   - floating "ask" search bar
 - error pages
 - list of most complex subsections
@@ -23,6 +21,9 @@
   - multiple messages are allowed
   - tests for prompts
   - loading horse + button inactive
+  - separate JS file
+  - refactor the JS
+  - debug prints the prompt on command line
 - fix the UI please
 - can we dockerize it
 - silence the fkscore warning

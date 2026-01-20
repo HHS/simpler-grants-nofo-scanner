@@ -18,20 +18,22 @@ PRESET_PROMPTS: dict[str, PromptOption] = {
         key="analyze_complexity",
         label="Analyze what makes this section complex",
         prompt=(
-            "Analyze why this specific text has the reading level that it does. "
-            "Point out areas where the text fails to meet the Digital.gov Principles of plain language. "
-            "Respond in 250 words or less."
+            "Analyze why this specific text has the F-K reading level that it does in 1 sentence. "
+            "Then point out areas where the text fails to meet the Digital.gov Principles of plain language. "
+            "Use specific examples from the text that illustrate not meeting plain-langauge principles. "
+            "Name the principle (h4), add a brief explanation (short sentence), and then list 2-3 directly-quoted illustrative passages from the text."
+            "Respond in 300 words or less."
         ),
     ),
     "plain_language_alternatives": PromptOption(
         key="plain_language_alternatives",
         label="Suggest plain language alternatives for this section",
         prompt=(
-            "Suggest simpler alternative phrases for this text. "
+            "Suggest simpler alternative phrases for this text. (h3: Suggested alternatives) "
             "Use a before/after table for simple side-by-side comparison. "
-            "One table per change, please, with a concise explanation of the improvent below each table. "
-            "Summarize key changes at the end with 2-3 explanatory bullet points describing significant changes. "
-            "Respond in 450 words or less."
+            "One table per change, and 1 content row per table. Add a concise explanation (<p>) of the improvent below each table. "
+            "To conclude your answer, summarize key changes (h3: Key changes) with 2-3 explanatory bullet points describing significant changes. "
+            "Respond in 400 words or less."
         ),
     ),
     "custom": PromptOption(
@@ -81,16 +83,20 @@ def build_final_prompt(
     Renders the server-side wrapper prompt you described.
     """
     return f"""
-Here is a segment of text that has a Flesch-Kincaid score of {fkscore}
-with a reading level of {reading_level}.
+Here is a segment of text from a Notice of Financial Opportunity (NOFO) document that will be posted publicly on Grants.gov.
 
-This text is for a Notice of Opportunity document that will be posted on Grants.gov.
+It has a Flesch-Kincaid score of {fkscore} with a reading level of {reading_level}.
 
 TEXT:
+<text>
 {body}
+</text>
 
 INSTRUCTION:
+<instruction>
 {instruction}
+</instruction>
 
-Return your answer in Markdown: use headings (no h1s or h2s) and bullet points.
+FORMAT:
+Return your answer in strict Markdown formatting. Use headings (no h1s or h2s) and bullet points. Always include an empty line before tables or lists.
 """.strip()
