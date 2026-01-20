@@ -167,3 +167,13 @@ details summary {
     margin-top: 0;
   }
 }
+
+.analysis-messages {
+  > li {
+    margin-bottom: 2rem;
+  }
+
+  .js-msg table:has(tr > th:nth-child(2):last-child) th {
+    width: 50%;
+  }
+}
