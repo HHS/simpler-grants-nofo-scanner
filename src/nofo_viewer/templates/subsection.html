@@ -138,6 +138,7 @@ $(function () {
   $form.on("submit", function (e) {
     e.preventDefault();
 
+    $form.addClass("ai-form--loading")
     $output.removeAttr("hidden");
 
     const $list = $("#analysis-messages");
@@ -147,11 +148,17 @@ $(function () {
     const timestamp = new Date().toLocaleString();
 
     const $li = $(`
-      <li class="padding-3 bg-accent-cool-lighter radius-md">
-        <div class="text-bold margin-bottom-1"><span class="js-ts"></span></div>
-        <div class="margin-bottom-1">Duration: <span class="js-dur"></span></div>
-        <hr class="margin-y-2 text-base">
-        <div class="js-msg margin-top-1 usa-prose"></div>
+      <li class="analysis-messages--message">
+        <div class="js-ts--container"><span class="js-ts"></span></div>
+        <div class="js-dur--container">Duration: <span class="js-dur"></span></div>
+        <hr>
+        <div class="js-msg usa-prose">
+          <img
+            src="{{ url_for('static', filename='img/loading-horse.gif') }}"
+            alt="Loading…"
+            class="ai-loading-gif"
+          >
+        </div>
       </li>
     `);
 
@@ -180,6 +187,7 @@ $(function () {
     }
 
     let fullMarkdown = "";
+    let hasStreamedText = false;
 
     fetch(this.action, {
       method: "POST",
@@ -189,6 +197,7 @@ $(function () {
       if (!response.ok) {
         $output.text("Request failed: " + response.status);
         $li.find(".js-dur").text(((Date.now() - start) / 1000).toFixed(2) + "s");
+        $form.removeClass("ai-form--loading")
         return;
       }
 
@@ -227,10 +236,17 @@ $(function () {
           const chunk = decoder.decode(value, { stream: true });
           fullMarkdown += chunk;
 
+          // First real content: remove loading gif
+          if (!hasStreamedText && chunk.trim().length) {
+            hasStreamedText = true;
+            $msg.empty(); // clears the loading gif
+          }
+
           // While streaming: show plaintext markdown progress in this message only
           $msg.text(fullMarkdown);
 
           read();
+          $form.removeClass("ai-form--loading")
         });
       }
 
@@ -238,6 +254,7 @@ $(function () {
     }).catch(err => {
       $output.text("Request error: " + err);
       $li.find(".js-dur").text(((Date.now() - start) / 1000).toFixed(2) + "s");
+      $form.removeClass("ai-form--loading")
     });
   });
 });

@@ -166,11 +166,43 @@ details summary {
   .usa-form .usa-button {
     margin-top: 0;
   }
+
+  .ai-form--loading {
+    opacity: 0.8;
+    cursor: progress;
+  }
+
+  .ai-form--loading button[type="submit"] {
+    pointer-events: none;
+  }
 }
 
 .analysis-messages {
-  > li {
+  > li.analysis-messages--message {
     margin-bottom: 2rem;
+    padding: 1.5rem;
+    border-radius: 0.25rem;
+    background-color: #e1f3f8;
+
+    > div {
+      margin-bottom: 0.5rem;
+    }
+  }
+
+  .js-ts--container {
+    font-weight: 700;
+  }
+
+  hr {
+    margin: 1rem 0;
+    color: #a9aeb1;
+  }
+
+  .js-msg .ai-loading-gif {
+    max-width: 120px;
+    height: auto;
+    transform: scaleX(-1);
+    cursor: progress;
   }
 
   .js-msg table:has(tr > th:nth-child(2):last-child) th {

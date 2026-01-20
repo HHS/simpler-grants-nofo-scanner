@@ -4,10 +4,7 @@
   - answer context? (not yet)
   - separate JS file
   - refactor the JS
-  - multiple messages are allowed
   - floating "ask" search bar
-  - tests for prompts
-  - loading horse + button inactive
 - error pages
 - list of most complex subsections
 - tests for filters
@@ -23,6 +20,9 @@
   - custom prompt
   - refactor prompt management
   - make the UI actually look nice
+  - multiple messages are allowed
+  - tests for prompts
+  - loading horse + button inactive
 - fix the UI please
 - can we dockerize it
 - silence the fkscore warning
