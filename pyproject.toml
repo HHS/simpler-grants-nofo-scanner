@@ -1,10 +1,10 @@
 [tool.poetry]
-name = "nofo-viewer"
+name = "nofo-scanner"
 version = "0.1.0"
-description = "Minimal Flask NOFO JSON viewer with USWDS styling"
+description = "NOFO scanner prototype for locating and resolving complex language."
 authors = ["Paul <paul@p.craig@bloomworks.digital>"]
 readme = "README.md"
-packages = [{ include = "nofo_viewer", from = "src" }]
+packages = [{ include = "nofo_scanner", from = "src" }]
 
 [tool.poetry.dependencies]
 python = "^3.14"
@@ -26,12 +26,12 @@ black = "^26.1.0"
 [tool.isort]
 profile = "black"
 line_length = 88
-known_first_party = ["nofo-viewer"]
+known_first_party = ["nofo-scanner"]
 combine_as_imports = true
 
 [tool.poetry.scripts]
-dev = "nofo_viewer.app:dev"
-start = "nofo_viewer.app:start"
+dev = "nofo_scanner.app:dev"
+start = "nofo_scanner.app:start"
 test = "pytest:main"
 
 [build-system]

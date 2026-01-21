@@ -24,4 +24,4 @@ RUN poetry install --no-interaction --no-ansi --only main
 ENV PORT=8080
 EXPOSE 8080
 
-CMD ["gunicorn", "-w", "1", "--threads", "6", "-b", "0.0.0.0:8080", "nofo_viewer.app:create_app()"]
+CMD ["gunicorn", "-w", "1", "--threads", "6", "-b", "0.0.0.0:8080", "nofo_scanner.app:create_app()"]

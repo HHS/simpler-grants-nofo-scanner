@@ -1,4 +1,4 @@
-from nofo_viewer.app import create_app
+from nofo_scanner.app import create_app
 
 
 def test_index_ok():

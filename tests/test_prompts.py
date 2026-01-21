@@ -1,6 +1,6 @@
 # import pytest
 
-from nofo_viewer.prompts import (
+from nofo_scanner.prompts import (
     DEFAULT_PROMPT_KEY,
     PRESET_PROMPTS,
     build_final_prompt,
@@ -81,4 +81,4 @@ def test_build_final_prompt_includes_core_sections():
     assert "BODY_TEXT" in final
     assert "INSTRUCTION:" in final
     assert "DO THE THING" in final
-    assert "Return your answer in Markdown" in final
+    assert "Return your answer in strict Markdown formatting" in final

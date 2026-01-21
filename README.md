@@ -1,4 +1,4 @@
-# NOFO Viewer
+# NOFO Scanner
 
 A lightweight Flask app for viewing NOFO (Notice of Funding Opportunity) JSON files in a readable, structured format, with basic readability analysis.
 
