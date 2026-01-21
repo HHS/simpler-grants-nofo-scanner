@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import urlparse
+from uuid import UUID
 
 from .markdown_utils import markdown_to_plaintext
 
@@ -94,3 +96,47 @@ def all_text_from_subsection(subsection: dict[str, Any]) -> str:
     if body and heading:
         return f"{body}\n\n{heading}".strip()
     return (body or heading).strip()
+
+
+def _as_uuid_str(value: str) -> str | None:
+    """
+    Return canonical UUID string if `value` is a valid UUID, else None.
+    Uses Python's uuid library (no regex).
+    """
+    try:
+        return str(UUID(value))
+    except (ValueError, AttributeError, TypeError):
+        return None
+
+
+def extract_nofo_uuid(value: str) -> str:
+    """
+    Extract the NOFO UUID from:
+      - a raw UUID string, or
+      - a URL containing '/nofos/<uuid>'.
+
+    Rules:
+      - Only the UUID immediately following the 'nofos' path segment counts.
+    """
+    raw = (value or "").strip()
+    if not raw:
+        raise ValueError("Empty input")
+
+    # Case 1: raw UUID
+    if u := _as_uuid_str(raw):
+        return u
+
+    parsed = urlparse(raw)
+    path = (parsed.path or "").strip()
+    segments = [s for s in path.split("/") if s]
+
+    # Find "/nofos/<uuid>"
+    for i in range(len(segments) - 1):
+        if segments[i] == "nofos":
+            if u := _as_uuid_str(segments[i + 1]):
+                return u
+            break
+
+    raise ValueError(
+        "No NOFO UUID found (expected a UUID or a URL containing '/nofos/<uuid>')."
+    )
