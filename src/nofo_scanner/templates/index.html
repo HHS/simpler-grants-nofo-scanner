@@ -6,12 +6,12 @@
 
   <div class="grid-row grid-gap">
     <div class="tablet:grid-col-6">
-      <h2 class="usa-heading-md">Look up by NOFO number</h2>
+      <h2 class="usa-heading-md">Find a NOFO by ID</h2>
       <form class="usa-form" method="post" action="{{ url_for('routes.lookup') }}">
-        <label class="usa-label" for="nofo-number">NOFO number</label>
-        <input class="usa-input" id="nofo-number" name="nofo_number" type="text" placeholder="RFA-JG-26-034">
-        <button class="usa-button" type="submit">Look up</button>
-        <p class="usa-hint">This is stubbed for now.</p>
+        <label class="usa-label" for="nofo-id">NOFO ID</label>
+        <input class="usa-input" id="nofo-id" name="nofo_id" type="text">
+        <button class="usa-button" type="submit">Find</button>
+        <p class="usa-hint">eg, 4994eb98-56ec-4c9d-8b07-fea3420dac51</p>
       </form>
     </div>
 

@@ -24,7 +24,7 @@ from openai import OpenAI
 from .decorators import ajax_only
 from .markdown_utils import markdown_to_html
 from .nofo_schema import validate_nofo_minimal
-from .nofo_utils import normalize_nofo
+from .nofo_utils import extract_nofo_uuid, fetch_nofo_from_api, normalize_nofo
 from .prompts import (
     DEFAULT_PROMPT_KEY,
     MAX_CUSTOM_PROMPT_CHAR_LENGTH,
@@ -42,6 +42,7 @@ load_dotenv()
 
 bp = Blueprint("routes", __name__)
 openai_client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
+api_bearer_token = os.environ.get("NOFOS_API_BEARER_TOKEN")
 
 # =============================================================================
 # Constants / configuration
@@ -129,14 +130,37 @@ def index():
 
 @bp.post("/lookup")
 def lookup():
-    nofo_number = (request.form.get("nofo_number") or "").strip()
-    if not nofo_number:
-        flash("Enter a NOFO number.")
+    nofo_id_string = (request.form.get("nofo_id") or "").strip()
+    if not nofo_id_string:
+        flash("Enter a NOFO URL or UUID.")
         return redirect(url_for("routes.index"))
 
-    # Stub for now
-    flash(f"Lookup by number is not implemented yet (you entered: {nofo_number}).")
-    return redirect(url_for("routes.index"))
+    try:
+        nofo_uuid = extract_nofo_uuid(nofo_id_string)
+    except ValueError:
+        flash("That doesn’t look like a valid NOFO URL or UUID.")
+        return redirect(url_for("routes.index"))
+
+    try:
+        payload = fetch_nofo_from_api(nofo_uuid, api_bearer_token)
+    except FileNotFoundError:
+        flash("NOFO not found (404). Check the URL/UUID and try again.")
+        return redirect(url_for("routes.index"))
+    except Exception as e:
+        # keep the UX friendly but still debuggable in logs
+        current_app.logger.exception("NOFO API lookup failed")
+        flash("Couldn’t fetch that NOFO right now. Please try again.")
+        return redirect(url_for("routes.index"))
+
+    error = validate_nofo_minimal(payload)
+    if error:
+        flash(f"Invalid NOFO JSON from API: {error}")
+        return redirect(url_for("routes.index"))
+
+    token = uuid.uuid4().hex
+    _NOFO_CACHE[token] = normalize_nofo(payload)
+
+    return redirect(url_for("routes.nofo_view", token=token))
 
 
 @bp.post("/upload")

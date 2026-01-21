@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+import json
+
 from typing import Any
 from urllib.parse import urlparse
 from uuid import UUID
+import urllib.error
+import urllib.request
 
 from .markdown_utils import markdown_to_plaintext
 
@@ -140,3 +144,35 @@ def extract_nofo_uuid(value: str) -> str:
     raise ValueError(
         "No NOFO UUID found (expected a UUID or a URL containing '/nofos/<uuid>')."
     )
+
+
+def fetch_nofo_from_api(nofo_uuid: str, api_bearer_token: str) -> dict[str, Any]:
+    if not api_bearer_token:
+        raise RuntimeError("Missing NOFOS_API_BEARER_TOKEN")
+
+    url = "https://nofos.simpler.grants.gov/api/nofos/{}".format(nofo_uuid)
+
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Authorization": "Bearer {}".format(api_bearer_token),
+            "Accept": "application/json",
+        },
+        method="GET",
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = resp.read()
+    except urllib.error.HTTPError as e:
+        # Let caller decide UX; we just surface status codes cleanly
+        if e.code == 404:
+            raise FileNotFoundError("NOFO not found") from e
+        raise RuntimeError(f"NOFO API error: {e.code}") from e
+    except urllib.error.URLError as e:
+        raise RuntimeError("NOFO API unreachable") from e
+
+    try:
+        return json.loads(data)
+    except Exception as e:
+        raise RuntimeError("NOFO API returned invalid JSON") from e
