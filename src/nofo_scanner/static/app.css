@@ -1,4 +1,5 @@
-/* FK heatmap backgrounds: intentionally subtle */
+/* Utility classes */
+
 .fk--good {
   background-color: #538200; /* .bg-green */
 }
@@ -19,9 +20,7 @@
   background-color: #e52207; /* .bg-red */
 }
 
-.usa-divider {
-  margin: 2rem 0;
-}
+/* HTML elements */
 
 h1 {
   font-size: 2.35rem;
@@ -34,6 +33,38 @@ details summary {
     text-decoration: underline;
   }
 }
+
+/* USWDS overrides */
+
+.usa-divider {
+  margin: 2rem 0;
+}
+
+.usa-textarea,
+.usa-range,
+.usa-input-group,
+.usa-combo-box__input,
+.usa-select,
+.usa-input,
+.usa-file-input__target {
+  border-width: 2px;
+}
+
+/* Index page */
+
+.usa-logo {
+  margin-top: 1rem;
+}
+
+/* this code sucks.... but does it WORK? (yes) */
+.usa-logo img {
+  position: absolute;
+  width: 55px;
+  bottom: -4px;
+  left: 165px;
+}
+
+/* NOFO overview page */
 
 .usa-summary-box.usa-summary-box--subdued {
   background-color: #ffffff;
@@ -140,6 +171,8 @@ details summary {
   }
 }
 
+/* Subsection overview page */
+
 .subsection-pre {
   box-shadow: inset 0 1px 4px 0 rgba(0, 0, 0, 0.1);
   border: 1.5px #adadad solid;
@@ -157,6 +190,7 @@ details summary {
 
 .ai-form--container {
   border-width: 1.5px;
+
   form.usa-form,
   legend {
     max-width: none;

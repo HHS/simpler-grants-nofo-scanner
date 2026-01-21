@@ -7,11 +7,15 @@
 - list of most complex subsections
 - tests for filters
 - [maybe] nofo view: add a nav menu + back to top
-- fix svg 404s
-- deactivate buttons on index
+- disable/re-enable buttons on index after uploading etc
+- update README
+- table of FK scores + meaning on NOFO overview page
 
 # DONE
 
+- test for minimal nofo schema
+- fix svg 404s
+- add favicon
 - hit the API
 - page layout for 1 subsection
   - get it to return anything
