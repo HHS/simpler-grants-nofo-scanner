@@ -6,11 +6,13 @@
 - error pages
 - list of most complex subsections
 - tests for filters
-- hit the API
-- [maybe] add a nav menu + back to top
+- [maybe] nofo view: add a nav menu + back to top
+- fix svg 404s
+- deactivate buttons on index
 
 # DONE
 
+- hit the API
 - page layout for 1 subsection
   - get it to return anything
   - stream answers in markdown

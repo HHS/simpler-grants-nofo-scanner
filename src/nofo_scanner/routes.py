@@ -160,7 +160,7 @@ def lookup():
     token = uuid.uuid4().hex
     _NOFO_CACHE[token] = normalize_nofo(payload)
 
-    return redirect(url_for("routes.nofo_view", token=token))
+    return redirect(url_for("routes.nofo_view", token=token, nofo_uuid=nofo_uuid))
 
 
 @bp.post("/upload")
@@ -193,11 +193,14 @@ def nofo_view(token: str):
     if resp:
         return resp
 
+    nofo_uuid = (request.args.get("nofo_uuid") or "").strip() or None
+
     return render_template(
         "nofo.html",
         token=token,
         nofo=nofo,
         sections=nofo.get("sections", []),
+        nofo_uuid=nofo_uuid,
     )
 
 
