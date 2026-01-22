@@ -4,6 +4,7 @@ import os
 
 from flask import Flask
 
+from .errors import register_error_handlers
 from .filters import register_filters
 from .routes import bp as routes_bp
 
@@ -16,6 +17,7 @@ def create_app() -> Flask:
 
     app.register_blueprint(routes_bp)
     register_filters(app)
+    register_error_handlers(app)
 
     return app
 

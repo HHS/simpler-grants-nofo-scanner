@@ -3,7 +3,6 @@
 - page layout for 1 subsection
   - answer context? (not yet)
   - floating "ask" search bar
-- error pages
 - list of most complex subsections
 - tests for filters
 - [maybe] nofo view: add a nav menu + back to top
@@ -11,6 +10,7 @@
 
 # DONE
 
+- error pages
 - update README
 - table of FK scores + meaning on NOFO overview page
 - disable/re-enable buttons on index after uploading etc

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}500 — Something went wrong | NOFO Scanner{% endblock %}
+
+{% block content %}
+  <h1 class="usa-heading-xl">500 — Something went wrong</h1>
+
+  <div class="usa-prose">
+    <p>
+      An unexpected server error occurred.
+    </p>
+
+    <p>
+      <a class="usa-link" href="{{ url_for('routes.index') }}">Back to the home page</a>
+    </p>
+  </div>
+{% endblock %}
