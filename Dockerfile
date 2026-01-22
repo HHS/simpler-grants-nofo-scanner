@@ -3,7 +3,7 @@ FROM python:3.14-slim
 WORKDIR /app
 
 # Install Poetry
-RUN pip install --no-cache-dir "poetry==2.2.1"
+RUN pip install --no-cache-dir "poetry==2.3.1"
 
 # Tell Poetry not to create a venv inside the container
 RUN poetry config virtualenvs.create false
