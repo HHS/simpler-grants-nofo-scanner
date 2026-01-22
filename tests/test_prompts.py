@@ -1,5 +1,3 @@
-# import pytest
-
 from nofo_scanner.prompts import (
     DEFAULT_PROMPT_KEY,
     PRESET_PROMPTS,
