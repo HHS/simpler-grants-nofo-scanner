@@ -1,0 +1,53 @@
+{% macro scrollToTopButton(target_id="main-content") %}
+  <div class="back-to-top--container" role="doc-backlink">
+    <a
+      href="#{{ target_id }}"
+      aria-label="Back to top of page"
+      class="usa-button usa-button--small back-to-top__button">
+      Back to top
+    </a>
+  </div>
+
+  <script>
+    (function () {
+      function onReady(fn) {
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", fn);
+        } else {
+          fn();
+        }
+      }
+
+      onReady(function () {
+        const container = document.querySelector(".back-to-top--container");
+        const btn = container ? container.querySelector("a") : null;
+        if (!btn) return;
+
+        // Show after scrolling past 90% of viewport height
+        const triggerHeight = window.innerHeight * 0.9;
+
+        function handleScroll() {
+          const show = window.scrollY > triggerHeight;
+          btn.classList.toggle("is-visible", show);
+        }
+
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        handleScroll();
+
+        btn.addEventListener("click", function (e) {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+
+          // Optional a11y: move focus to the main content target if present
+          const target = document.getElementById("{{ target_id }}");
+          if (target) {
+            target.setAttribute("tabindex", "-1");
+            target.focus({ preventScroll: true });
+            // remove tabindex after focus so we don't alter tab order
+            setTimeout(function () { target.removeAttribute("tabindex"); }, 0);
+          }
+        });
+      });
+    })();
+  </script>
+{% endmacro %}

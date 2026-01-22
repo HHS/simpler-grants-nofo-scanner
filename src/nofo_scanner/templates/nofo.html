@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "macros/fk_stats.njk" import fkStats %}
+{% from "macros/scroll_to_top.njk" import scrollToTopButton %}
 
 {% block title %}{{ nofo.title }} — NOFO Scanner{% endblock %}
 
@@ -171,4 +172,6 @@
       
     </section>
   {% endfor %}
+
+  {{ scrollToTopButton() }}
 {% endblock %}

@@ -5,11 +5,11 @@
   - floating "ask" search bar
 - list of most complex subsections
 - tests for filters
-- [maybe] nofo view: add a nav menu + back to top
-- Back to top on NOFO overview page
+- [maybe] nofo view: add a nav menu
 
 # DONE
 
+- Back to top on NOFO overview page
 - error pages
 - update README
 - table of FK scores + meaning on NOFO overview page
