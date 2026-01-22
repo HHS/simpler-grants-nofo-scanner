@@ -63,6 +63,21 @@ $(function () {
   /** Enable/disable the loading UI for the form. */
   function setFormLoading(isLoading) {
     $form.toggleClass("ai-form--loading", isLoading);
+
+    $button = $form.find(".usa-button[type='submit']");
+
+    if (isLoading) {
+      $button
+        .data("original-text", $button.text())
+        .text("Loading…")
+        .prop("disabled", true)
+        .attr("aria-busy", "true");
+    } else {
+      $button
+        .text($button.data("original-text"))
+        .prop("disabled", false)
+        .removeAttr("aria-busy");
+    }
   }
 
   /** Create the message <li> and prepend it to the list. Returns message handles. */

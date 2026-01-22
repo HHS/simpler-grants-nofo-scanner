@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block title %}NOFO Scanner{% endblock %}
 
+{% block header_js %}
+  <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
+{% endblock %}
+
 {% block content %}
   <h1 class="usa-heading-xl">View a NOFO</h1>
 
@@ -26,4 +30,22 @@
       </form>
     </div>
   </div>
+{% endblock %}
+
+{% block footer_js %}
+  <script>
+    $(function () {
+      $("form").on("submit", function (e) {
+        const $form = $(this);
+        const $allButtons = $(".usa-button");
+        const $clickedButton = $form.find(".usa-button[type='submit']");
+
+        // Disable all buttons immediately
+        $allButtons.prop("disabled", true)
+
+        // Add loading state only to the submitting button
+        $clickedButton.text("Loading…").attr("aria-busy", "true");
+      });
+    });
+  </script>
 {% endblock %}

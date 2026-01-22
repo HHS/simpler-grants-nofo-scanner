@@ -50,6 +50,10 @@ details summary {
   border-width: 2px;
 }
 
+.usa-button[aria-busy] {
+  cursor: progress;
+}
+
 /* Index page */
 
 .usa-logo {
@@ -203,11 +207,6 @@ details summary {
 
   .ai-form--loading {
     opacity: 0.8;
-    cursor: progress;
-  }
-
-  .ai-form--loading button[type="submit"] {
-    pointer-events: none;
   }
 }
 
