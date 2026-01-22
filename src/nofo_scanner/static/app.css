@@ -40,6 +40,11 @@ details summary {
   margin: 2rem 0;
 }
 
+.usa-hint > a,
+.usa-hint > a:visited {
+  color: #71767a;
+}
+
 .usa-textarea,
 .usa-range,
 .usa-input-group,

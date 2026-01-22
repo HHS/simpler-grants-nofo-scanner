@@ -6,17 +6,22 @@
 {% endblock %}
 
 {% block content %}
-  <h1 class="usa-heading-xl">View a NOFO</h1>
+  <h1 class="usa-heading-xl">Analyze a NOFO</h1>
+
+  <div class="margin-bottom-5">
+    <p>The NOFO Scanner helps you identify complex language in a Notice of Funding Opportunity (NOFO).</p>
+    <p>Load a NOFO to see readability scores for each section, then use AI tools to analyze problem areas and explore plain-language alternatives.</p>
+  </div>
 
   <div class="grid-row grid-gap">
     <div class="tablet:grid-col-6">
       <h2 class="usa-heading-md">Find a NOFO</h2>
       <form class="usa-form" method="post" action="{{ url_for('routes.lookup') }}">
         <label class="usa-label" for="nofo-id">NOFO URL or NOFO ID</label>
-        <span class="usa-hint" id="url-hint">Gets a NOFO from nofos.simpler.grants.gov</span>
-        <input class="usa-input" id="nofo-id" name="nofo_id" type="text" aria-describedby="url-hint format-hint">
-        <button class="usa-button" type="submit">Find</button>
-        <p class="usa-hint" id="format-hint">eg, 4994eb98-56ec-4c9d-8b07-fea3420dac51</p>
+        <span class="usa-hint" id="url-hint">Gets a NOFO from <a href="https://nofos.simpler.grants.gov/nofos" target="_blank">nofos.simpler.grants.gov</a></span>
+        <input class="usa-input margin-y-1" id="nofo-id" name="nofo_id" type="text" aria-describedby="url-hint format-hint">
+        <span class="usa-hint" id="format-hint">eg, 4994eb98-56ec-4c9d-8b07-fea3420dac51</span>
+        <button class="usa-button" type="submit">Find NOFO</button>
       </form>
     </div>
 
@@ -26,7 +31,7 @@
         <label class="usa-label" for="nofo-json">NOFO JSON file</label>
         <span class="usa-hint" id="file-input-specific-hint">Only .json files are accepted</span>
         <input class="usa-file-input" id="nofo-json" name="nofo_json" type="file" accept="application/json,.json" aria-describedby="file-input-specific-hint">
-        <button class="usa-button" type="submit">Upload and view</button>
+        <button class="usa-button" type="submit">Upload file</button>
       </form>
     </div>
   </div>
