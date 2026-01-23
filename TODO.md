@@ -9,6 +9,8 @@
 
 # DONE
 
+- Add filters for 'avg words per sentence' and 'avg chars per word'
+- Change instances of "FK score" to "Reading ease"
 - Back to top on NOFO overview page
 - error pages
 - update README

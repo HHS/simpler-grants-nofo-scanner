@@ -22,9 +22,11 @@
             <strong>Reading ease:</strong> <span class="readability-badge {{ body | fkscore('readability') | get_fk_class }}" aria-hidden="true"></span> <span>{{ body | fkscore('readability') }}</span> <span class="usa-hint">({{ body | fkscore("read_grade") }})</span>
             <br>
             <small>
-              sentences: {{ body | fkstats('num_sentences') }},
-              words: {{ body | fkstats('num_words') }},
-              syllables: {{ body | fkstats('num_syllables') }}
+              avg words per sentence:  {{ body | fk_words_per_sentence }}
+            </small>
+            <br>
+            <small>
+              avg chars per word:  {{ body | fk_chars_per_word }}
             </small>
           </li>
         </ul>

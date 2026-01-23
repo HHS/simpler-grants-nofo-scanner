@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 from typing import Any
 from urllib.parse import urlparse
@@ -37,6 +38,22 @@ def normalize_nofo(nofo: dict[str, Any]) -> dict[str, Any]:
 
     normalized["sections"] = normalized_sections
     return normalized
+
+
+CHAR_PATTERN = re.compile(r"[^\w]", re.UNICODE)
+
+
+def get_total_characters(text: Any) -> int:
+    """
+    Count total characters, excluding whitespace and punctuation.
+    Includes letters, numbers, and underscores (via \\w).
+    """
+    if not text:
+        return 0
+
+    # Remove everything except "word characters"
+    cleaned = CHAR_PATTERN.sub("", text)
+    return len(cleaned)
 
 
 def body_text_from_sections(sections: list[dict[str, Any]]) -> str:
