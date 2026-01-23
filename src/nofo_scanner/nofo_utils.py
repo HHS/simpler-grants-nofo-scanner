@@ -2,12 +2,11 @@ from __future__ import annotations
 
 import json
 import re
-
+import urllib.error
+import urllib.request
 from typing import Any
 from urllib.parse import urlparse
 from uuid import UUID
-import urllib.error
-import urllib.request
 
 from .markdown_utils import markdown_to_plaintext
 

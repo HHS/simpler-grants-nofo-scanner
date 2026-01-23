@@ -2,7 +2,6 @@ import pytest
 
 from nofo_scanner.nofo_utils import extract_nofo_uuid
 
-
 NOFO_UUID = "20fadec3-d557-4845-9ef9-d7a7ab28b3f8"
 
 
