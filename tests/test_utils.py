@@ -1,6 +1,6 @@
 import pytest
 
-from nofo_scanner.nofo_utils import extract_nofo_uuid
+from nofo_scanner.nofo_utils import extract_nofo_uuid, get_section_step_name
 
 NOFO_UUID = "20fadec3-d557-4845-9ef9-d7a7ab28b3f8"
 
@@ -42,3 +42,17 @@ def test_extract_nofo_uuid_rejects_non_uuid_after_nofos():
 def test_extract_nofo_uuid_empty_input():
     with pytest.raises(ValueError):
         extract_nofo_uuid("")
+
+
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        ("Step 1: Review the Opportunity", "Step 1"),
+        ("Step 3: Build Your Application", "Step 3"),
+        ("Contacts and Support", "Contacts and Support"),
+        (" Step 4: Something ", "Step 4"),
+        (None, ""),
+    ],
+)
+def test_get_section_step_name(value, expected):
+    assert get_section_step_name(value) == expected

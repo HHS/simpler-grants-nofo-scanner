@@ -4,11 +4,16 @@
   - answer context? (not yet)
   - floating "ask" search bar
 - list of most complex subsections
+  - add nav for this
 - tests for filters
 - [maybe] nofo view: add a nav menu
+- fix text overlap thing with hover text
+- fix NOFO header thing on small screens
 
 # DONE
 
+- list of most complex subsections
+  - basic version is up
 - Add filters for 'avg words per sentence' and 'avg chars per word'
 - Change instances of "FK score" to "Reading ease"
 - Back to top on NOFO overview page
