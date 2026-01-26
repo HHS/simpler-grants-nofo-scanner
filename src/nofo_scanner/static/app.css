@@ -61,8 +61,10 @@ details summary {
 
 /* Index page */
 
-.usa-logo {
-  margin-top: 1rem;
+@media (min-width: 64em) {
+  .usa-logo {
+    margin-top: 1rem;
+  }
 }
 
 /* this code sucks.... but does it WORK? (yes) */

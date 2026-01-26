@@ -8,10 +8,11 @@
 - tests for filters
 - [maybe] nofo view: add a nav menu
 - fix text overlap thing with hover text
-- fix NOFO header thing on small screens
+- fix super innefficient NOFO overview page
 
 # DONE
 
+- fix NOFO header thing on small screens
 - list of most complex subsections
   - basic version is up
 - Add filters for 'avg words per sentence' and 'avg chars per word'
