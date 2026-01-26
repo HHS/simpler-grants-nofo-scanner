@@ -32,47 +32,55 @@
   {% for group in groups %}
     {% if group.subsections %}
       <section class="margin-bottom-6">
-        <h2 class="usa-heading-lg margin-bottom-1">
-          {{ group.label }}
-        </h2>
+        <h2 class="section-heading">Reading level: {{ group.label }}</h2>
         <p class="usa-hint margin-top-0">
-          FK score {{ group.range }} — {{ group.description }}
+          Reading ease: {{ group.range }} — {{ group.description }}
           ({{ group.subsections | length }} subsections)
         </p>
 
-        <table class="usa-table width-full">
+        <table class="usa-table usa-table--sticky-header width-full">
           <thead>
             <tr>
-              <th class="width-5">Reading ease</th>
-              <th class="width-4">Section</th>
+              <th class="width-5">Reading&nbsp;ease</th>
+              <th class="width-6">Section</th>
               <th>Subsection</th>
-              <th class="width-6">Action</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>
             {% for subsection in group.subsections %}
               <tr>
                 <td>
-                  <span class="usa-tag usa-tag--big{% if subsection.readability %} {{ subsection.readability | get_fk_class }}{% endif %}">
-                    {{ subsection.readability | int }}
-                  </span>
+                  <p class="table-cell--sticky">
+                    <span class="usa-tag usa-tag--big{% if subsection.readability %} {{ subsection.readability | get_fk_class }}{% endif %}">
+                      {{ subsection.readability | int }}
+                    </span>
+                  </p>
                 </td>
                 <td>
-                  {{ subsection.section_name }}
+                  <p class="table-cell--sticky">
+                    <span><em>{{ subsection.section_name | get_section_step_name }}</em></span>
+                    <br>
+                    <span>{{ subsection.name }}</span>
+                  </p>
                 </td>
                 <td>
-                  {{ subsection.name }}
+                  <div class="usa-prose">
+                    {{ subsection.body | markdown }}
+                  </div>
                 </td>
                 <td>
-                  <a
-                    href="{{ url_for(
-                      'routes.subsection_view',
-                      token=token,
-                      subsection_html_id=subsection.html_id
-                    ) }}"
-                  >
-                    Review
-                  </a>
+                  <p class="table-cell--sticky">
+                    <a
+                      href="{{ url_for(
+                        'routes.subsection_view',
+                        token=token,
+                        subsection_html_id=subsection.html_id
+                      ) }}"
+                    >
+                      Review
+                    </a>
+                  </p>
                 </td>
               </tr>
             {% endfor %}

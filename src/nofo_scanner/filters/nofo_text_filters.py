@@ -14,6 +14,7 @@ from ..nofo_utils import (
     heading_text_from_section,
     heading_text_from_sections,
     heading_text_from_subsection,
+    get_section_step_name as _get_section_step_name,
 )
 
 bp = Blueprint("nofo_filters", __name__)
@@ -59,3 +60,8 @@ def all_text(value: Any) -> str:
     return _text(
         value, all_text_from_section, all_text_from_sections, all_text_from_subsection
     )
+
+
+@bp.app_template_filter("get_section_step_name")
+def get_section_step_name(value: Any) -> str:
+    return _get_section_step_name(value)

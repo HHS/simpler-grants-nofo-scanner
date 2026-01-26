@@ -129,6 +129,17 @@ def all_text_from_subsection(subsection: dict[str, Any]) -> str:
     return (body or heading).strip()
 
 
+def get_section_step_name(value: Any) -> str:
+    if not isinstance(value, str):
+        return ""
+
+    value = value.strip()
+    if ":" in value:
+        return value.split(":", 1)[0].strip()
+
+    return value
+
+
 def _as_uuid_str(value: str) -> str | None:
     """
     Return canonical UUID string if `value` is a valid UUID, else None.
@@ -213,7 +224,7 @@ def group_subsections_by_fk_readability(nofo: dict) -> dict:
     reading_ease_groups = [
         {
             "key": "professional",
-            "label": "Professional level",
+            "label": "Professional",
             "description": "Extremely difficult to read",
             "range": "< 10",
             "min_score": None,
@@ -222,7 +233,7 @@ def group_subsections_by_fk_readability(nofo: dict) -> dict:
         },
         {
             "key": "graduate",
-            "label": "College graduate level",
+            "label": "College graduate",
             "description": "Very difficult to read",
             "range": "10–29",
             "min_score": 10,
@@ -231,7 +242,7 @@ def group_subsections_by_fk_readability(nofo: dict) -> dict:
         },
         {
             "key": "college",
-            "label": "College level",
+            "label": "College",
             "description": "Difficult to read",
             "range": "30–49",
             "min_score": 30,
@@ -240,7 +251,7 @@ def group_subsections_by_fk_readability(nofo: dict) -> dict:
         },
         {
             "key": "high_school",
-            "label": "High school level",
+            "label": "High school",
             "description": "Easier to read",
             "range": "50+",
             "min_score": 50,
@@ -264,6 +275,7 @@ def group_subsections_by_fk_readability(nofo: dict) -> dict:
                 "name": subsection.get("name") or f"(#{subsection.get('order')})",
                 "order": subsection.get("order"),
                 "html_id": subsection.get("html_id"),
+                "body": subsection.get("body"),
             }
 
             for group in reading_ease_groups:
