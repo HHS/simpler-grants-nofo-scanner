@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}{{ nofo.title }} — Sorted by complexity{% endblock %}
+
+{% block content %}
+  <p class="margin-top-0">
+    <a href="{{ url_for('routes.nofo_view', token=token) }}">← Back to full NOFO</a>
+  </p>
+
+  <div class="subheading usa-hint font-serif-lg margin-bottom-05">
+    {{ nofo.number }}
+  </div>
+  <h1 class="usa-heading-xl margin-top-0 margin-bottom-1">
+    Sections sorted by reading difficulty
+  </h1>
+
+  {% if nofo_uuid %}
+    <p class="usa-prose">
+      <a
+        class="usa-link usa-link--external"
+        href="https://nofos.simpler.grants.gov/nofos/{{ nofo_uuid }}"
+        target="_blank"
+        rel="noopener"
+      >
+        Link to NOFO Builder (requires login)
+      </a>
+    </p>
+  {% endif %}
+
+  <hr class="usa-divider">
+
+  {% for group in groups %}
+    {% if group.subsections %}
+      <section class="margin-bottom-6">
+        <h2 class="usa-heading-lg margin-bottom-1">
+          {{ group.label }}
+        </h2>
+        <p class="usa-hint margin-top-0">
+          FK score {{ group.range }} — {{ group.description }}
+          ({{ group.subsections | length }} subsections)
+        </p>
+
+        <table class="usa-table width-full">
+          <thead>
+            <tr>
+              <th class="width-5">Reading ease</th>
+              <th class="width-4">Section</th>
+              <th>Subsection</th>
+              <th class="width-6">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for subsection in group.subsections %}
+              <tr>
+                <td>
+                  <span class="usa-tag usa-tag--big{% if subsection.readability %} {{ subsection.readability | get_fk_class }}{% endif %}">
+                    {{ subsection.readability | int }}
+                  </span>
+                </td>
+                <td>
+                  {{ subsection.section_name }}
+                </td>
+                <td>
+                  {{ subsection.name }}
+                </td>
+                <td>
+                  <a
+                    href="{{ url_for(
+                      'routes.subsection_view',
+                      token=token,
+                      subsection_html_id=subsection.html_id
+                    ) }}"
+                  >
+                    Review
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    {% endif %}
+  {% endfor %}
+{% endblock %}

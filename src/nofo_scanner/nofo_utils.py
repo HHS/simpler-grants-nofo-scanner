@@ -4,9 +4,20 @@ import json
 import re
 import urllib.error
 import urllib.request
+import warnings
+
 from typing import Any
 from urllib.parse import urlparse
 from uuid import UUID
+
+with warnings.catch_warnings():
+    warnings.filterwarnings(
+        "ignore",
+        category=SyntaxWarning,
+        message=r".*invalid escape sequence.*",
+    )
+    from fkscore import fkscore
+
 
 from .markdown_utils import markdown_to_plaintext
 
@@ -192,3 +203,79 @@ def fetch_nofo_from_api(nofo_uuid: str, api_bearer_token: str) -> dict[str, Any]
         return json.loads(data)
     except Exception as e:
         raise RuntimeError("NOFO API returned invalid JSON") from e
+
+
+def group_subsections_by_fk_readability(nofo: dict) -> dict:
+    """
+    Flatten all subsections in a NOFO, compute FK readability,
+    and group them into FK buckets.
+    """
+    reading_ease_groups = [
+        {
+            "key": "professional",
+            "label": "Professional level",
+            "description": "Extremely difficult to read",
+            "range": "< 10",
+            "min_score": None,
+            "max_score": 10,
+            "subsections": [],
+        },
+        {
+            "key": "graduate",
+            "label": "College graduate level",
+            "description": "Very difficult to read",
+            "range": "10–29",
+            "min_score": 10,
+            "max_score": 30,
+            "subsections": [],
+        },
+        {
+            "key": "college",
+            "label": "College level",
+            "description": "Difficult to read",
+            "range": "30–49",
+            "min_score": 30,
+            "max_score": 50,
+            "subsections": [],
+        },
+        {
+            "key": "high_school",
+            "label": "High school level",
+            "description": "Easier to read",
+            "range": "50+",
+            "min_score": 50,
+            "max_score": None,
+            "subsections": [],
+        },
+    ]
+
+    for section in nofo.get("sections", []):
+        for subsection in section.get("subsections", []):
+            body = subsection.get("body")
+            if not body:
+                continue
+
+            text = markdown_to_plaintext(body)
+            readability = fkscore(text).score["readability"]
+
+            item = {
+                "readability": readability,
+                "section_name": section.get("name"),
+                "name": subsection.get("name") or f"(#{subsection.get('order')})",
+                "order": subsection.get("order"),
+                "html_id": subsection.get("html_id"),
+            }
+
+            for group in reading_ease_groups:
+                min_ok = group["min_score"] is None or readability >= group["min_score"]
+                max_ok = group["max_score"] is None or readability < group["max_score"]
+
+                if min_ok and max_ok:
+                    group["subsections"].append(item)
+                    break
+
+    # Sort hardest → easiest inside each bucket
+    for group in reading_ease_groups:
+        group["subsections"].sort(key=lambda x: x["readability"])
+
+    return reading_ease_groups
