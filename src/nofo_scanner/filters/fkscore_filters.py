@@ -60,7 +60,6 @@ def fk_words_per_sentence(text: Any) -> float | None:
     """
     Return average words per sentence, rounded to 1 decimal.
     """
-    print("text", text)
     t = "" if not text else text.strip()
     if not t:
         return None
