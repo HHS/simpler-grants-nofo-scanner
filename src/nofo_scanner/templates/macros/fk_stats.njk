@@ -1,4 +1,4 @@
-{% macro fkStats(thing, headingId="summary-box-key-information", title="NOFO stats") %}
+{% macro fkStats(thing, headingId="summary-box-key-information", title="NOFO stats", object="NOFO") %}
   {% set body = thing | body_text %}
   {% set all = thing | all_text %}
 
@@ -13,23 +13,34 @@
       </h4>
 
       <div class="usa-summary-box__text">
-        <ul class="usa-list usa-list--unstyled">
-          <li>
-            <strong>Word count:</strong> {{ all | fkstats('num_words') }}
-          </li>
 
-          <li>
-            <strong>Reading ease:</strong> <span class="readability-badge {{ body | fkscore('readability') | get_fk_class }}" aria-hidden="true"></span> <span>{{ body | fkscore('readability') }}</span> <span class="usa-hint">({{ body | fkscore("read_grade") }})</span>
-            <br>
-            <small>
-              avg words per sentence:  {{ body | fk_words_per_sentence }}
-            </small>
-            <br>
-            <small>
-              avg chars per word:  {{ body | fk_chars_per_word }}
-            </small>
-          </li>
-        </ul>
+        <table class="usa-table usa-table--borderless usa-table--fkstats">
+          <thead class="usa-sr-only">
+            <tr>
+              <th>Attribute</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Word count for {{ object }}</strong></td>
+              <td>{{ all | fkstats('num_words') }}</td>
+            </tr>
+            <tr>
+              <td><strong>Reading ease</strong></td>
+              <td><span class="readability-badge {{ body | fkscore('readability') | get_fk_class }}" aria-hidden="true"></span> <span>{{ body | fkscore('readability') }}</span> <span class="usa-hint">({{ body | fkscore("read_grade") }})</span></td>
+            </tr>
+            <tr>
+              <td>Average words per sentence</td>
+              <td>{{ body | fk_words_per_sentence }}</td>
+            </tr>
+            <tr>
+              <td>Average characters per word</td>
+              <td>{{ body | fk_chars_per_word }}</td>
+            </tr>
+          </tbody>
+        </table>
+
       </div>
     </div>
   </div>

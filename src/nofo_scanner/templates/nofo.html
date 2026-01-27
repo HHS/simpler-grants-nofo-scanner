@@ -18,7 +18,7 @@
 
   <p class="usa-prose">
     <a class="usa-link usa-link--external" href="https://nofos.simpler.grants.gov/nofos/{{ nofo_uuid }}" target="_blank" rel="noopener">
-      Link to NOFO Builder (requires login)
+      See this NOFO in NOFO Builder (requires login)
     </a>
   </p>
 
@@ -110,7 +110,7 @@
 
       <h2 class="section-heading">{{ section.name }}</h2>
 
-      {{ fkStats(section, section.html_id + "-stats", "Statistics for " + section.name) }}
+      {{ fkStats(section, section.html_id + "-stats", "Statistics for " + section.name, section.name | get_section_step_name) }}
 
       <table class="usa-table usa-table--sticky-header width-full">
         <thead>

@@ -34,7 +34,7 @@
   </p>
 
   {% if subsection.body %}
-    {{ fkStats(subsection, subsection.html_id + "-stats", "Statistics for " + subsection.name) }}
+    {{ fkStats(subsection, subsection.html_id + "-stats", "Statistics for " + subsection.name, "section") }}
 
     <div class="subsection-pre usa-prose bg-base-lightest text-base-darker radius-md padding-x-4 padding-y-3 ">
       {{ subsection.body | markdown }}

@@ -83,6 +83,15 @@ details summary {
   padding: 1rem 1.5rem;
 }
 
+.usa-table.usa-table--fkstats {
+  margin-bottom: 0;
+
+  td {
+    border: none;
+    padding: 0.25rem 2rem 0.25rem 0;
+  }
+}
+
 .nofo-metadata {
   color: #3d4551;
   gap: 10px;
