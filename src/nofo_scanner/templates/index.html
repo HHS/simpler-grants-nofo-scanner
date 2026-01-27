@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{% from "macros/fk_score_table.njk" import fkScoreTable %}
+
 {% block title %}NOFO Scanner{% endblock %}
 
 {% block header_js %}
@@ -6,35 +8,42 @@
 {% endblock %}
 
 {% block content %}
-  <h1 class="usa-heading-xl">Analyze a NOFO</h1>
+  <h1 class="usa-heading-xl">Analyze a NOFO for plain language</h1>
 
   <div class="margin-bottom-5">
     <p>The NOFO Scanner helps you identify complex language in a Notice of Funding Opportunity (NOFO).</p>
-    <p>Load a NOFO to see reading ease scores for each section, then use AI tools to analyze problem areas and explore plain-language alternatives.</p>
+    <ul class="usa-list">
+      <li>Get the URL for an existing NOFO from the NOFO Builder</li>
+      <li>Score each section’s readability using the Flesch reading ease test</li>
+      <li>Use AI to analyze problem areas and suggest plain-language alternatives</li>
+    </ul>
+    <!-- <p>Load a NOFO to evaluate the reading ease scores for each section, then use AI tools to analyze problem areas and explore plain-language alternatives.</p> -->
+    {{ fkScoreTable("What is a ‘Flesch reading ease test’?") }}
   </div>
 
-  <div class="grid-row grid-gap">
-    <div class="tablet:grid-col-6">
-      <h2 class="usa-heading-md">Find a NOFO</h2>
-      <form class="usa-form" method="post" action="{{ url_for('routes.lookup') }}">
-        <label class="usa-label" for="nofo-id">NOFO URL or NOFO ID</label>
-        <span class="usa-hint" id="url-hint">Gets a NOFO from <a href="https://nofos.simpler.grants.gov/nofos" target="_blank">nofos.simpler.grants.gov</a></span>
-        <input class="usa-input margin-y-1" id="nofo-id" name="nofo_id" type="text" aria-describedby="url-hint format-hint">
-        <span class="usa-hint" id="format-hint">eg, 989c5b41-bdc5-4549-9e80-ed37dfc1b4e2</span>
-        <button class="usa-button" type="submit">Find NOFO</button>
-      </form>
-    </div>
+  <div>
+    <h2 class="usa-heading-md">Find a NOFO by URL</h2>
+    <form class="usa-form usa-form--index margin-bottom-4" method="post" action="{{ url_for('routes.lookup') }}">
+      <label class="usa-label" for="nofo-id">NOFO URL or NOFO ID</label>
+      <span class="usa-hint" id="url-hint">Gets a NOFO from <a href="https://nofos.simpler.grants.gov/nofos" target="_blank">nofos.simpler.grants.gov</a></span>
+      <input class="usa-input margin-y-1" id="nofo-id" name="nofo_id" type="text" aria-describedby="url-hint format-hint">
+      <span class="usa-hint display-block" id="format-hint">eg, 989c5b41-bdc5-4549-9e80-ed37dfc1b4e2</span>
+      <button class="usa-button" type="submit">Find NOFO and analyze</button>
+    </form>
 
-    <div class="tablet:grid-col-6">
-      <h2 class="usa-heading-md">Upload a NOFO JSON file</h2>
-      <form class="usa-form" method="post" action="{{ url_for('routes.upload') }}" enctype="multipart/form-data">
-        <label class="usa-label" for="nofo-json">NOFO JSON file</label>
-        <span class="usa-hint" id="file-input-specific-hint">Only .json files are accepted</span>
-        <input class="usa-file-input" id="nofo-json" name="nofo_json" type="file" accept="application/json,.json" aria-describedby="file-input-specific-hint">
-        <button class="usa-button" type="submit">Upload file</button>
-      </form>
-    </div>
-  </div>
+    <details>
+      <summary>Or, upload a NOFO JSON file</summary>
+      <div>
+        <h2 class="usa-heading-md">Upload a NOFO JSON file</h2>
+        <p>Use this form to upload a NOFO saved as a JSON file instead of submitting a NOFO Builder URL.</p>
+        <form class="usa-form usa-form--index" method="post" action="{{ url_for('routes.upload') }}" enctype="multipart/form-data">
+          <label class="usa-label" for="nofo-json">NOFO JSON file</label>
+          <span class="usa-hint" id="file-input-specific-hint">Only .json files are accepted</span>
+          <input class="usa-file-input" id="nofo-json" name="nofo_json" type="file" accept="application/json,.json" aria-describedby="file-input-specific-hint">
+          <button class="usa-button" type="submit">Upload file and analyze</button>
+        </form>
+      </div>
+    </details>
 {% endblock %}
 
 {% block footer_js %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros/fk_score_table.njk" import fkScoreTable %}
 {% from "macros/fk_stats.njk" import fkStats %}
 {% from "macros/scroll_to_top.njk" import scrollToTopButton %}
 
@@ -23,74 +24,9 @@
   </p>
 
   {{ fkStats(sections, "nofo-stats", "NOFO stats") }}
-
-  <details class="margin-bottom-3">
-    <summary><span>What does ‘Reading ease’ mean?</span></summary>
-
-    <div>
-      <p>In the Flesch-Kincaid reading ease test, a <em>higher</em> score means that text is <em>easier</em> to read, while a <em>low</em> score is <em>harder</em> to read.</p>
-
-      <table class="usa-table usa-table--fk-scores">
-        <thead>
-          <tr>
-            <th scope="col">Reading ease range</th>
-            <th scope="col">Approximate grade level</th>
-            <th scope="col">What it means</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <span class="usa-tag usa-tag--big fk--good display-inline-block">
-                51 — 100+
-              </span>
-            </td>
-            <td>High school or lower</td>
-            <td>Easy to read (higher is better).</td>
-          </tr>
-          <tr>
-            <td>
-              <span class="usa-tag usa-tag--big fk--college display-inline-block">
-                31 — 50
-              </span>
-            </td>
-            <td>College-level</td>
-            <td>Difficult to read.</td>
-          </tr>
-          <tr>
-            <td>
-              <span class="usa-tag usa-tag--big fk--graduate display-inline-block">
-                11 — 30
-              </span>
-            </td>
-            <td>College graduate-level</td>
-            <td>Very difficult to read. Best understood by college graduates.</td>
-          </tr>
-          <tr>
-            <td>
-              <span class="usa-tag usa-tag--big fk--professional display-inline-block">
-                0 — 10
-              </span>
-            </td>
-            <td>Professional-level</td>
-            <td>Extremely difficult to read. Best understood by university graduates.</td>
-          </tr>
-          <tr>
-            <td>
-              <span class="usa-tag usa-tag--big fk--super-professional display-inline-block">
-                < 0
-              </span>
-            </td>
-            <td>Academic publication-level</td>
-            <td>Abandon all hope ye who enter. University graduates <em>pretend</em> they get it.</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <p>Learn more about <a href="https://en.wikipedia.org/wiki/Flesch%E2%80%93Kincaid_readability_tests#Flesch_reading_ease" target="_blank">Flesch-Kincaid reading ease scores</a>.</p>
-    </div>
-  </details>
   
+  {{ fkScoreTable() }}
+
   <div class="sort-buttons">
     <span>Show content</span>
     <ul class="usa-button-group usa-button-group--segmented">
