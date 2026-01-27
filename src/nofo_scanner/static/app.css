@@ -108,6 +108,10 @@ details summary {
   background: white;
   margin: 0;
   padding: 20px 0;
+
+  @media all and (max-width: 40em) {
+    width: 100vw;
+  }
 }
 
 .usa-summary-box {
@@ -158,6 +162,10 @@ details summary {
     top: 132px;
   }
 
+  tr td:first-of-type .table-cell--sticky {
+    z-index: 1;
+  }
+
   .usa-prose table {
     th,
     td {
@@ -183,6 +191,7 @@ details summary {
 }
 
 .back-to-top--container a {
+  width: auto;
   position: fixed;
   bottom: 2rem;
   right: 1rem;
