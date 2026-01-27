@@ -19,9 +19,9 @@ PRESET_PROMPTS: dict[str, PromptOption] = {
         label="Analyze what makes this section complex",
         prompt=(
             "Analyze why this specific text has the F-K reading level that it does in 1 sentence. "
-            "Then point out areas where the text fails to meet the Digital.gov Principles of plain language. "
-            "Use specific examples from the text that illustrate not meeting plain-langauge principles. "
-            "Name the principle (h4), add a brief explanation (short sentence), and then list 2-3 directly-quoted illustrative passages from the text."
+            "Then highlight areas where the text fails to meet the Digital.gov Principles of plain language. "
+            "Use specific examples from the text that illustrate not meeting plain-language principles. "
+            "Name the principle (h4), add a brief explanation (short sentence), and then list 2-3 directly-quoted illustrative passages from the text. "
             "Respond in 300 words or less."
         ),
     ),
@@ -31,9 +31,8 @@ PRESET_PROMPTS: dict[str, PromptOption] = {
         prompt=(
             "Suggest simpler alternative phrases for this text. (h3: Suggested alternatives) "
             "Use a before/after table for simple side-by-side comparison. "
-            "One table per change, and 1 content row per table. Add a concise explanation (<p>) of the improvent below each table. "
-            "To conclude your answer, summarize key changes (h3: Key changes) with 2-3 explanatory bullet points describing significant changes. "
-            "Respond in 400 words or less."
+            "One table per change, and 1 content row per table. "
+            "Add a concise explanation (<p>) of the improvement below each table, followed by a break tag (<br>)."
         ),
     ),
     "custom": PromptOption(
@@ -98,5 +97,5 @@ INSTRUCTION:
 </instruction>
 
 FORMAT:
-Return your answer in strict Markdown formatting. Use headings (no h1s or h2s) and bullet points. Always include an empty line before tables or lists.
+Return your answer in strict Markdown formatting. Use headings (no h1s or h2s) and bullet points. Always include an empty line before tables or lists. Use HTML (not Markdown) for formatting content _inside_ table cells.
 """.strip()

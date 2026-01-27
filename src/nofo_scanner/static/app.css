@@ -311,6 +311,10 @@ details summary {
     cursor: progress;
   }
 
+  .js-msg table td {
+    vertical-align: top;
+  }
+
   .js-msg table:has(tr > th:nth-child(2):last-child) th {
     width: 50%;
   }

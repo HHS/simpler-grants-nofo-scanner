@@ -46,7 +46,6 @@
         action="{{ url_for('routes.subsection_query', nofo_uuid=nofo_uuid, subsection_html_id=subsection.html_id) }}">
         <fieldset class="usa-fieldset">
           <legend class="usa-legend font-sans-md margin-0 padding-y-2 padding-x-3 bg-base-lightest text-bold text-primary">Ask AI for help simplifying this language</legend>
-
           <div class="usa-radio padding-x-3 padding-top-2">
             <input class="usa-radio__input" id="prompt-choice-1" type="radio"
                   name="prompt_key" value="analyze_complexity"
@@ -76,7 +75,7 @@
         </fieldset>
 
         <details class="margin-top-3 margin-x-3 border border-base-lighter bg-base-lightest" id="prompt-details">
-          <summary class="padding-105 text-primary">See prompt</summary>
+          <summary class="padding-105 text-primary">See AI prompt</summary>
 
           <div class="padding-x-3 padding-bottom-2">
             <label class="usa-label margin-top-2" for="prompt-textarea" id="prompt-label">Prompt</label>

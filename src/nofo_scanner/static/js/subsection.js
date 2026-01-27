@@ -83,12 +83,15 @@ $(function () {
   /** Create the message <li> and prepend it to the list. Returns message handles. */
   function createMessageItem() {
     const startedAtMs = Date.now();
-    const timestamp = new Date().toLocaleString();
+    const time_of_day = new Date().toLocaleTimeString([], {
+      hour: "numeric",
+      minute: "2-digit",
+    });
 
     const $li = $(`
       <li class="analysis-messages--message">
         <div class="js-ts--container"><span class="js-ts"></span></div>
-        <div class="js-dur--container">Duration: <span class="js-dur"></span></div>
+        <div class="js-dur--container">Completed in<span class="js-dur"></span></div>
         <hr>
         <div class="js-msg usa-prose">
           <img src="${LOADING_GIF_URL}" alt="Loading…" class="ai-loading-gif">
@@ -96,7 +99,7 @@ $(function () {
       </li>
     `);
 
-    $li.find(".js-ts").text(timestamp);
+    $li.find(".js-ts").text(time_of_day);
     $li.find(".js-dur").text("…");
 
     const $msg = $li.find(".js-msg");
@@ -108,7 +111,7 @@ $(function () {
   /** Set the duration display for a message item. */
   function setDuration($li, startedAtMs) {
     const seconds = (Date.now() - startedAtMs) / 1000;
-    $li.find(".js-dur").text(seconds.toFixed(2) + "s");
+    $li.find(".js-dur").text(" " + seconds.toFixed(1) + "s");
   }
 
   /** Ensure the output pane is visible (does not clear previous messages). */
