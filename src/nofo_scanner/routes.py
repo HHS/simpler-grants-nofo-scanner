@@ -243,12 +243,15 @@ def subsection_view(nofo_uuid: str, subsection_html_id: str):
 
     section, subsection = found
 
+    back_to = request.args.get("back_to", "nofo_view")
+
     return render_template(
         "subsection.html",
         nofo_uuid=nofo_uuid,
         nofo=nofo,
         section=section,
         subsection=subsection,
+        back_to=back_to,
         preset_prompts=preset_prompts_as_json(),
         default_prompt_key=DEFAULT_PROMPT_KEY,
         max_custom_prompt_char_length=MAX_CUSTOM_PROMPT_CHAR_LENGTH,

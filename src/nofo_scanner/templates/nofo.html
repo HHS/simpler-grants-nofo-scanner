@@ -16,13 +16,11 @@
     <span>{{ nofo.application_deadline }}</span>
   </div>
 
-  {% if is_lookup %}
-    <p class="usa-prose">
-      <a class="usa-link usa-link--external" href="https://nofos.simpler.grants.gov/nofos/{{ nofo_uuid }}" target="_blank" rel="noopener">
-        Link to NOFO Builder (requires login)
-      </a>
-    </p>
-  {% endif %}
+  <p class="usa-prose">
+    <a class="usa-link usa-link--external" href="https://nofos.simpler.grants.gov/nofos/{{ nofo_uuid }}" target="_blank" rel="noopener">
+      Link to NOFO Builder (requires login)
+    </a>
+  </p>
 
   {{ fkStats(sections, "nofo-stats", "NOFO stats") }}
 

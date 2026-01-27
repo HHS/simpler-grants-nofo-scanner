@@ -8,7 +8,15 @@
 
 {% block content %}
   <p class="margin-top-0">
-    <a href="{{ url_for('routes.nofo_view', nofo_uuid=nofo_uuid) }}#{{ subsection.html_id }}">← Back</a>
+    {% if back_to == "nofo_sorted_view" %}
+      <a href="{{ url_for('routes.nofo_sorted_view', nofo_uuid=nofo_uuid) }}#{{ subsection.html_id }}">
+        ← Back
+      </a>
+    {% else %}
+      <a href="{{ url_for('routes.nofo_view', nofo_uuid=nofo_uuid) }}#{{ subsection.html_id }}">
+        ← Back
+      </a>
+    {% endif %}
   </p>
 
   <div class="subheading usa-hint font-serif-lg margin-bottom-05">{{ nofo.number }}</div>

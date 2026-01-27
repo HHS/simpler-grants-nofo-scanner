@@ -7,11 +7,12 @@
   - add nav for this
 - tests for filters
 - [maybe] nofo view: add a nav menu
-- fix "hardest" header
 - [maybe] only lookup published nofos
 
 # DONE
 
+- fix "hardest" header
+  - route back to "sorted" page from subsections page
 - hide basic information
 - use uuid instead of token
 - fix text overlap thing with hover text

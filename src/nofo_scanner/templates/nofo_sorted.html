@@ -1,31 +1,40 @@
 {% extends "base.html" %}
+{% from "macros/fk_stats.njk" import fkStats %}
+{% from "macros/scroll_to_top.njk" import scrollToTopButton %}
 
 {% block title %}{{ nofo.title }} — Sorted by complexity{% endblock %}
 
 {% block content %}
   <p class="margin-top-0">
-    <a href="{{ url_for('routes.nofo_view', nofo_uuid=nofo_uuid) }}">← Back to full NOFO</a>
+    <a href="{{ url_for('routes.index') }}">← Start over</a>
   </p>
 
-  <div class="subheading usa-hint font-serif-lg margin-bottom-05">
-    {{ nofo.number }}
+  <div class="subheading usa-hint font-serif-lg margin-bottom-05">{{ nofo.number }}</div>
+  <h1 class="usa-heading-xl margin-top-0 margin-bottom-1">{{ nofo.title }}</h1>
+  <div class="flex flex-row nofo-metadata text-base font-sans-sm margin-bottom-2">
+    <span class="text-semibold">{{ nofo.opdiv }}</span>
+    <span>{{ nofo.application_deadline }}</span>
   </div>
-  <h1 class="usa-heading-xl margin-top-0 margin-bottom-1">
-    Sections sorted by reading difficulty
-  </h1>
 
-  {% if nofo_uuid %}
-    <p class="usa-prose">
-      <a
-        class="usa-link usa-link--external"
-        href="https://nofos.simpler.grants.gov/nofos/{{ nofo_uuid }}"
-        target="_blank"
-        rel="noopener"
-      >
-        Link to NOFO Builder (requires login)
-      </a>
-    </p>
-  {% endif %}
+  <p class="usa-prose">
+    <a class="usa-link usa-link--external" href="https://nofos.simpler.grants.gov/nofos/{{ nofo_uuid }}" target="_blank" rel="noopener">
+      Link to NOFO Builder (requires login)
+    </a>
+  </p>
+
+  {{ fkStats(groups, "nofo-stats", "NOFO stats") }}
+
+  <div class="sort-buttons">
+    <span>Show content</span>
+    <ul class="usa-button-group usa-button-group--segmented">
+      <li class="usa-button-group__item">
+        <a href="{{ url_for('routes.nofo_view', nofo_uuid=nofo_uuid) }}" class="usa-button usa-button--outline">As written</a>
+      </li>
+      <li class="usa-button-group__item">
+        <a href="{{ url_for('routes.nofo_sorted_view', nofo_uuid=nofo_uuid) }}" class="usa-button">Hardest first</a>
+      </li>
+    </ul>
+  </div>
 
   <hr class="usa-divider">
 
@@ -75,7 +84,8 @@
                       href="{{ url_for(
                         'routes.subsection_view',
                         nofo_uuid=nofo_uuid,
-                        subsection_html_id=subsection.html_id
+                        subsection_html_id=subsection.html_id,
+                        back_to='nofo_sorted_view'
                       ) }}"
                     >
                       Review
@@ -89,4 +99,6 @@
       </section>
     {% endif %}
   {% endfor %}
+
+  {{ scrollToTopButton() }}
 {% endblock %}
