@@ -188,6 +188,11 @@ details summary {
     td {
       border-right: 1px solid black;
       border-bottom: 1px solid black;
+      padding: 0.5rem 0.75rem;
+    }
+
+    ul {
+      padding-left: 15px;
     }
   }
 }

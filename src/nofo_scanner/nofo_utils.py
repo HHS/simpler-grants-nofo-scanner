@@ -29,6 +29,7 @@ def normalize_nofo(nofo: dict[str, Any]) -> dict[str, Any]:
       - sections sorted by `order` (missing => 0)
       - subsections sorted by `order` (missing => 0)
       - each section/subsection is copied so callers can’t mutate cache accidentally
+      - remove first subsection of first section if named "Basic information"
     """
     normalized: dict[str, Any] = dict(nofo)
 
@@ -45,6 +46,16 @@ def normalize_nofo(nofo: dict[str, Any]) -> dict[str, Any]:
         ]
 
         normalized_sections.append(section_copy)
+
+    # --- Drop "Basic information" subsection if it appears first-------------------------------
+    if normalized_sections:
+        first_section = normalized_sections[0]
+        subsections = first_section.get("subsections") or []
+
+        if subsections:
+            first_subsection_name = (subsections[0].get("name") or "").strip().lower()
+            if first_subsection_name == "basic information":
+                first_section["subsections"] = subsections[1:]
 
     normalized["sections"] = normalized_sections
     return normalized

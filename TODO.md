@@ -12,6 +12,7 @@
 
 # DONE
 
+- hide basic information
 - use uuid instead of token
 - fix text overlap thing with hover text
 - fix innefficient NOFO overview page
