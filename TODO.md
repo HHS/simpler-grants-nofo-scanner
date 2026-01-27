@@ -8,10 +8,10 @@
 - tests for filters
 - [maybe] nofo view: add a nav menu
 - fix text overlap thing with hover text
-- fix super innefficient NOFO overview page
 
 # DONE
 
+- fix innefficient NOFO overview page
 - fix NOFO header thing on small screens
 - list of most complex subsections
   - basic version is up

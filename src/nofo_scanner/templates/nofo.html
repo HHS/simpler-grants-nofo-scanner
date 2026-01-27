@@ -121,10 +121,10 @@
                 {% if subsection.body %}
                   <p class="table-cell--sticky">
                     <span 
-                      class="usa-tag usa-tag--big usa-tooltip {% if subsection.body %} {{ subsection.body | plaintext | fkscore('readability') | get_fk_class }}{% endif %}"
+                      class="usa-tag usa-tag--big usa-tooltip {% if subsection.body %} {{ subsection.fkscore.score.readability | get_fk_class }}{% endif %}"
                       data-position="bottom"
-                      title="Grade level: {{ subsection.body | plaintext | fkscore("read_grade") }}">
-                      {{ subsection.body | plaintext | fkscore("readability") | int }}
+                      title="Grade level: {{ subsection.fkscore.score.read_grade }}">
+                      {{ subsection.fkscore.score.readability | int }}
                     </span>
                   </p>
                 {% endif %}

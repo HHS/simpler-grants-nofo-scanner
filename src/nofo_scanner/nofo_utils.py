@@ -216,6 +216,23 @@ def fetch_nofo_from_api(nofo_uuid: str, api_bearer_token: str) -> dict[str, Any]
         raise RuntimeError("NOFO API returned invalid JSON") from e
 
 
+def add_fkscore_to_subsections(nofo: dict[str, Any]) -> None:
+    """
+    Mutate a NOFO dict in-place by computing FK score data once per subsection.
+
+    Adds:
+        subsection["fkscore"] -> fkscore result object
+    """
+    for section in nofo.get("sections", []):
+        for subsection in section.get("subsections", []):
+            body = subsection.get("body")
+            if not body:
+                continue
+
+            plaintext_body = markdown_to_plaintext(body)
+            subsection["fkscore"] = fkscore(plaintext_body)
+
+
 def group_subsections_by_fk_readability(nofo: dict) -> dict:
     """
     Flatten all subsections in a NOFO, compute FK readability,

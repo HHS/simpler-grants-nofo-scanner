@@ -22,9 +22,10 @@ from flask import (
 from openai import OpenAI
 
 from .decorators import ajax_only
-from .markdown_utils import markdown_to_html, markdown_to_plaintext
+from .markdown_utils import markdown_to_html
 from .nofo_schema import validate_nofo_minimal
 from .nofo_utils import (
+    add_fkscore_to_subsections,
     extract_nofo_uuid,
     fetch_nofo_from_api,
     group_subsections_by_fk_readability,
@@ -199,6 +200,9 @@ def nofo_view(token: str):
         return resp
 
     nofo_uuid = (request.args.get("nofo_uuid") or "").strip() or None
+
+    # Note: this function mutates the NOFO (adds "fkscore" to subsections)
+    add_fkscore_to_subsections(nofo)
 
     return render_template(
         "nofo.html",
