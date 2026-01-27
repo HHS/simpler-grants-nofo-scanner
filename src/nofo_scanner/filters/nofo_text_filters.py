@@ -11,10 +11,10 @@ from ..nofo_utils import (
     body_text_from_section,
     body_text_from_sections,
     body_text_from_subsection,
+    get_section_step_name as _get_section_step_name,
     heading_text_from_section,
     heading_text_from_sections,
     heading_text_from_subsection,
-    get_section_step_name as _get_section_step_name,
 )
 
 bp = Blueprint("nofo_filters", __name__)

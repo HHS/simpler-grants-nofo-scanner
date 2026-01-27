@@ -5,7 +5,6 @@ import re
 import urllib.error
 import urllib.request
 import warnings
-
 from typing import Any
 from urllib.parse import urlparse
 from uuid import UUID
@@ -17,7 +16,6 @@ with warnings.catch_warnings():
         message=r".*invalid escape sequence.*",
     )
     from fkscore import fkscore
-
 
 from .markdown_utils import markdown_to_plaintext
 
