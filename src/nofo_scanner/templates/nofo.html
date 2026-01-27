@@ -13,9 +13,6 @@
   <h1 class="usa-heading-xl margin-top-0 margin-bottom-1">{{ nofo.title }}</h1>
   <div class="flex flex-row nofo-metadata text-base font-sans-sm margin-bottom-2">
     <span class="text-semibold">{{ nofo.opdiv }}</span>
-    {% if nofo.agency %}
-      <span>{{ nofo.agency }}</span>
-    {% endif %}
     <span>{{ nofo.application_deadline }}</span>
   </div>
 
@@ -29,7 +26,7 @@
 
   {{ fkStats(sections, "nofo-stats", "NOFO stats") }}
 
-  <details>
+  <details class="margin-bottom-3">
     <summary><span>What does ‘Reading ease’ mean?</span></summary>
 
     <div>
@@ -96,6 +93,18 @@
     </div>
   </details>
   
+  <div class="sort-buttons">
+    <span>Show content</span>
+    <ul class="usa-button-group usa-button-group--segmented">
+      <li class="usa-button-group__item">
+        <a href="{{ url_for('routes.nofo_view', token=token) }}" class="usa-button">As written</a>
+      </li>
+      <li class="usa-button-group__item">
+        <a href="{{ url_for('routes.nofo_sorted_view', token=token) }}" class="usa-button usa-button--outline">Hardest first</a>
+      </li>
+    </ul>
+  </div>
+
   <hr class="usa-divider">
 
   {% for section in sections %}

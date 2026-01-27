@@ -7,6 +7,9 @@
   - add nav for this
 - tests for filters
 - [maybe] nofo view: add a nav menu
+- fix "hardest" header
+- use uuid instead of token
+- [maybe] only lookup published nofos
 
 # DONE
 
