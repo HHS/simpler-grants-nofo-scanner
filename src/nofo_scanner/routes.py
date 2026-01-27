@@ -58,7 +58,7 @@ CACHE_MAXSIZE = 500
 CACHE_TTL_SECONDS = 60 * 60 * 24
 OPENAI_MODEL = "gpt-5-mini"
 
-# token -> nofo dict, auto-expires after ttl seconds
+# nofo_uuid -> nofo dict, auto-expires after ttl seconds
 _NOFO_CACHE: TTLCache[str, dict[str, Any]] = TTLCache(
     maxsize=CACHE_MAXSIZE,  # cap memory growth
     ttl=CACHE_TTL_SECONDS,  # links can live for 24 hours
@@ -80,8 +80,8 @@ def _find_section_and_subsection(nofo: dict[str, Any], subsection_html_id: str):
     return None
 
 
-def _get_nofo_or_redirect(token: str):
-    nofo = _NOFO_CACHE.get(token)
+def _get_nofo_or_redirect(nofo_uuid: str):
+    nofo = _NOFO_CACHE.get(nofo_uuid)
     if not nofo:
         flash("That NOFO link has expired (or was never uploaded).")
         return None, redirect(url_for("routes.index"))
@@ -89,7 +89,7 @@ def _get_nofo_or_redirect(token: str):
 
 
 def _get_subsection_or_redirect(
-    nofo: dict[str, Any], token: str, subsection_html_id: str
+    nofo: dict[str, Any], nofo_uuid: str, subsection_html_id: str
 ):
     """
     For HTML routes: return ((section, subsection), None) OR (None, redirect_response)
@@ -98,15 +98,15 @@ def _get_subsection_or_redirect(
     found = _find_section_and_subsection(nofo, subsection_html_id)
     if not found:
         flash("That subsection was not found in this NOFO.")
-        return None, redirect(url_for("routes.nofo_view", token=token))
+        return None, redirect(url_for("routes.nofo_view", nofo_uuid=nofo_uuid))
     return found, None
 
 
-def _get_nofo_or_404(token: str) -> dict[str, Any]:
+def _get_nofo_or_404(nofo_uuid: str) -> dict[str, Any]:
     """
     For API/Ajax routes: return NOFO or raise a 404.
     """
-    nofo = _NOFO_CACHE.get(token)
+    nofo = _NOFO_CACHE.get(nofo_uuid)
     if not nofo:
         abort(404, description="Expired NOFO")
     return nofo
@@ -163,10 +163,11 @@ def lookup():
         flash(f"Invalid NOFO JSON from API: {error}")
         return redirect(url_for("routes.index"))
 
-    token = uuid.uuid4().hex
-    _NOFO_CACHE[token] = normalize_nofo(payload)
+    normalized_nofo = normalize_nofo(payload)
+    nofo_uuid = normalized_nofo["id"]
+    _NOFO_CACHE[nofo_uuid] = normalized_nofo
 
-    return redirect(url_for("routes.nofo_view", token=token, nofo_uuid=nofo_uuid))
+    return redirect(url_for("routes.nofo_view", nofo_uuid=nofo_uuid, lookup=True))
 
 
 @bp.post("/upload")
@@ -187,58 +188,56 @@ def upload():
         flash(f"Invalid NOFO JSON: {error}")
         return redirect(url_for("routes.index"))
 
-    token = uuid.uuid4().hex
-    _NOFO_CACHE[token] = normalize_nofo(payload)
+    normalized_nofo = normalize_nofo(payload)
+    nofo_uuid = normalized_nofo["id"]
+    _NOFO_CACHE[nofo_uuid] = normalized_nofo
 
-    return redirect(url_for("routes.nofo_view", token=token))
+    return redirect(url_for("routes.nofo_view", nofo_uuid=nofo_uuid))
 
 
-@bp.get("/nofo/<token>")
-def nofo_view(token: str):
-    nofo, resp = _get_nofo_or_redirect(token)
+@bp.get("/nofo/<nofo_uuid>")
+def nofo_view(nofo_uuid: str):
+    nofo, resp = _get_nofo_or_redirect(nofo_uuid)
     if resp:
         return resp
 
-    nofo_uuid = (request.args.get("nofo_uuid") or "").strip() or None
+    is_lookup = (request.args.get("lookup") or "").strip() or None
 
     # Note: this function mutates the NOFO (adds "fkscore" to subsections)
     add_fkscore_to_subsections(nofo)
 
     return render_template(
         "nofo.html",
-        token=token,
+        nofo_uuid=nofo_uuid,
         nofo=nofo,
         sections=nofo.get("sections", []),
-        nofo_uuid=nofo_uuid,
+        is_lookup=is_lookup,
     )
 
 
-@bp.get("/nofo/<token>/sorted")
-def nofo_sorted_view(token: str):
-    nofo, resp = _get_nofo_or_redirect(token)
+@bp.get("/nofo/<nofo_uuid>/sorted")
+def nofo_sorted_view(nofo_uuid: str):
+    nofo, resp = _get_nofo_or_redirect(nofo_uuid)
     if resp:
         return resp
-
-    nofo_uuid = (request.args.get("nofo_uuid") or "").strip() or None
 
     groups = group_subsections_by_fk_readability(nofo)
 
     return render_template(
         "nofo_sorted.html",
-        token=token,
         nofo=nofo,
         nofo_uuid=nofo_uuid,
         groups=groups,
     )
 
 
-@bp.get("/nofo/<token>/subsection/<subsection_html_id>")
-def subsection_view(token: str, subsection_html_id: str):
-    nofo, resp = _get_nofo_or_redirect(token)
+@bp.get("/nofo/<nofo_uuid>/subsection/<subsection_html_id>")
+def subsection_view(nofo_uuid: str, subsection_html_id: str):
+    nofo, resp = _get_nofo_or_redirect(nofo_uuid)
     if resp:
         return resp
 
-    found, resp = _get_subsection_or_redirect(nofo, token, subsection_html_id)
+    found, resp = _get_subsection_or_redirect(nofo, nofo_uuid, subsection_html_id)
     if resp:
         return resp
 
@@ -246,7 +245,7 @@ def subsection_view(token: str, subsection_html_id: str):
 
     return render_template(
         "subsection.html",
-        token=token,
+        nofo_uuid=nofo_uuid,
         nofo=nofo,
         section=section,
         subsection=subsection,
@@ -261,10 +260,10 @@ def subsection_view(token: str, subsection_html_id: str):
 # =============================================================================
 
 
-@bp.post("/nofo/<token>/subsection/<subsection_html_id>/query")
+@bp.post("/nofo/<nofo_uuid>/subsection/<subsection_html_id>/query")
 @ajax_only
-def subsection_query(token: str, subsection_html_id: str):
-    nofo = _get_nofo_or_404(token)
+def subsection_query(nofo_uuid: str, subsection_html_id: str):
+    nofo = _get_nofo_or_404(nofo_uuid)
     _, subsection = _get_subsection_or_404(nofo, subsection_html_id)
 
     body = (subsection.get("body") or "").strip()

@@ -16,7 +16,7 @@
     <span>{{ nofo.application_deadline }}</span>
   </div>
 
-  {% if nofo_uuid %}
+  {% if is_lookup %}
     <p class="usa-prose">
       <a class="usa-link usa-link--external" href="https://nofos.simpler.grants.gov/nofos/{{ nofo_uuid }}" target="_blank" rel="noopener">
         Link to NOFO Builder (requires login)
@@ -97,10 +97,10 @@
     <span>Show content</span>
     <ul class="usa-button-group usa-button-group--segmented">
       <li class="usa-button-group__item">
-        <a href="{{ url_for('routes.nofo_view', token=token) }}" class="usa-button">As written</a>
+        <a href="{{ url_for('routes.nofo_view', nofo_uuid=nofo_uuid) }}" class="usa-button">As written</a>
       </li>
       <li class="usa-button-group__item">
-        <a href="{{ url_for('routes.nofo_sorted_view', token=token) }}" class="usa-button usa-button--outline">Hardest first</a>
+        <a href="{{ url_for('routes.nofo_sorted_view', nofo_uuid=nofo_uuid) }}" class="usa-button usa-button--outline">Hardest first</a>
       </li>
     </ul>
   </div>
@@ -168,7 +168,7 @@
               <td>
                 {% if subsection.body %}
                   <p class="table-cell--sticky">
-                    <a href="{{ url_for('routes.subsection_view', token=token, subsection_html_id=subsection.html_id) }}">
+                    <a href="{{ url_for('routes.subsection_view', nofo_uuid=nofo_uuid, subsection_html_id=subsection.html_id) }}">
                       Review
                     </a>
                   </p>

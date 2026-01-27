@@ -8,7 +8,7 @@
 
 {% block content %}
   <p class="margin-top-0">
-    <a href="{{ url_for('routes.nofo_view', token=token) }}#{{ subsection.html_id }}">← Back</a>
+    <a href="{{ url_for('routes.nofo_view', nofo_uuid=nofo_uuid) }}#{{ subsection.html_id }}">← Back</a>
   </p>
 
   <div class="subheading usa-hint font-serif-lg margin-bottom-05">{{ nofo.number }}</div>
@@ -35,7 +35,7 @@
     <div class="ai-form--container margin-top-4 border border-base-light shadow-1">
 
       <form class="usa-form" id="ai-form" method="post"
-        action="{{ url_for('routes.subsection_query', token=token, subsection_html_id=subsection.html_id) }}">
+        action="{{ url_for('routes.subsection_query', nofo_uuid=nofo_uuid, subsection_html_id=subsection.html_id) }}">
         <fieldset class="usa-fieldset">
           <legend class="usa-legend font-sans-md margin-0 padding-y-2 padding-x-3 bg-base-lightest text-bold text-primary">Ask AI for help simplifying this language</legend>
 

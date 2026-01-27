@@ -4,7 +4,7 @@
 
 {% block content %}
   <p class="margin-top-0">
-    <a href="{{ url_for('routes.nofo_view', token=token) }}">← Back to full NOFO</a>
+    <a href="{{ url_for('routes.nofo_view', nofo_uuid=nofo_uuid) }}">← Back to full NOFO</a>
   </p>
 
   <div class="subheading usa-hint font-serif-lg margin-bottom-05">
@@ -74,7 +74,7 @@
                     <a
                       href="{{ url_for(
                         'routes.subsection_view',
-                        token=token,
+                        nofo_uuid=nofo_uuid,
                         subsection_html_id=subsection.html_id
                       ) }}"
                     >

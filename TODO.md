@@ -8,11 +8,11 @@
 - tests for filters
 - [maybe] nofo view: add a nav menu
 - fix "hardest" header
-- use uuid instead of token
 - [maybe] only lookup published nofos
 
 # DONE
 
+- use uuid instead of token
 - fix text overlap thing with hover text
 - fix innefficient NOFO overview page
 - fix NOFO header thing on small screens
