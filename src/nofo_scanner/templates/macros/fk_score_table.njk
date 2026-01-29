@@ -1,9 +1,9 @@
-{% macro fkScoreTable(summary="What does ‘Reading ease’ mean?",classnames="margin-bottom-3 ") %}
+{% macro fkScoreTable(summary="What do the ‘Reading ease’ numbered scores mean?",classnames="margin-bottom-3 ") %}
   <details class="fkScoreTable {{ classnames }}">
     <summary><span>{{ summary }}</span></summary>
 
     <div>
-      <p>Flesch–Kincaid readability scores indicate how difficult a passage in English is to understand.</p>
+      <p>Flesch-Kincaid readability scores indicate how difficult a passage in English is to understand.</p>
       <p>In the Flesch-Kincaid reading ease test, a <em>higher</em> score means that text is <em>easier</em> to read, while a <em>low</em> score is <em>harder</em> to read.</p>
 
       <table class="usa-table usa-table--fk-scores">
@@ -62,6 +62,9 @@
           </tr>
         </tbody>
       </table>
+
+      <p>Note that Flesch-Kincaid scores are an indicator, not a precise measure.</p>
+      <p>‘Plain language’ always depends on context and audience.</p>
 
       <p>Learn more about <a href="https://en.wikipedia.org/wiki/Flesch%E2%80%93Kincaid_readability_tests#Flesch_reading_ease" target="_blank">Flesch-Kincaid reading ease scores</a>.</p>
     </div>

@@ -8,3 +8,4 @@ htmlcov/
 docs/_build/
 .DS_Store
 .env
+src/nofo_scanner/static/img/screenshots/*

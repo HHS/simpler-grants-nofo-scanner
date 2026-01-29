@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros/fk_score_table.njk" import fkScoreTable %}
 {% from "macros/fk_stats.njk" import fkStats %}
 {% from "macros/scroll_to_top.njk" import scrollToTopButton %}
 
@@ -24,8 +25,10 @@
 
   {{ fkStats(groups, "nofo-stats", "NOFO stats") }}
 
+  {{ fkScoreTable() }}
+
   <div class="sort-buttons">
-    <span>Show content</span>
+    <span>Content order</span>
     <ul class="usa-button-group usa-button-group--segmented">
       <li class="usa-button-group__item">
         <a href="{{ url_for('routes.nofo_view', nofo_uuid=nofo_uuid) }}" class="usa-button usa-button--outline">As written</a>

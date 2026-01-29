@@ -22,6 +22,7 @@ PRESET_PROMPTS: dict[str, PromptOption] = {
             "Then highlight areas where the text fails to meet the Digital.gov Principles of plain language. "
             "Use specific examples from the text that illustrate not meeting plain-language principles. "
             "Name the principle (h4), add a brief explanation (short sentence), and then list 2-3 directly-quoted illustrative passages from the text. "
+            "Your explanations should be at a 5th grade reading level. "
             "Respond in 300 words or less."
         ),
     ),
@@ -32,7 +33,9 @@ PRESET_PROMPTS: dict[str, PromptOption] = {
             "Suggest simpler alternative phrases for this text. (h3: Suggested alternatives) "
             "Use a before/after table for simple side-by-side comparison. "
             "One table per change, and 1 content row per table. "
-            "Add a concise explanation (<p>) of the improvement below each table, followed by a break tag (<br>)."
+            "Add a concise explanation (<p>) of the improvement below each table, followed by a break tag (<br>). "
+            "Do not add any introductory or concluding content, just repeat: a table, a summary paragraph, and a break tag. "
+            "Your explanations should be at a 5th grade reading level."
         ),
     ),
     "custom": PromptOption(
