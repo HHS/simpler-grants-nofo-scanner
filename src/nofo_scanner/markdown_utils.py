@@ -131,6 +131,12 @@ def _ensure_sentence_ending(text: str) -> str:
     return text + "."
 
 
+def _normalize_linebreaks_as_sentences(soup: BeautifulSoup) -> None:
+    # 1) Turn explicit <br> into sentence boundaries
+    for br in soup.find_all("br"):
+        br.replace_with(". ")
+
+
 def _normalize_paragraph_sentence_endings(soup: BeautifulSoup) -> None:
     """Mutates soup. Ensures paragraph text ends with sentence punctuation."""
     for p in soup.find_all("p"):
@@ -204,6 +210,7 @@ def markdown_to_plaintext(value: Any) -> str:
     for tag in soup(["script", "style", "code", "pre"]):
         tag.decompose()
 
+    _normalize_linebreaks_as_sentences(soup)
     _normalize_list_sentence_endings(soup, min_words=3)
     _normalize_paragraph_sentence_endings(soup)
     _normalize_table_sentence_endings(soup, short_cell_max_words=10)
