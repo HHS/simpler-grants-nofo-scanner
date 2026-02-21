@@ -131,6 +131,52 @@ def _ensure_sentence_ending(text: str) -> str:
     return text + "."
 
 
+def _normalize_paragraph_sentence_endings(soup: BeautifulSoup) -> None:
+    """Mutates soup. Ensures paragraph text ends with sentence punctuation."""
+    for p in soup.find_all("p"):
+        t = p.get_text(" ", strip=True)
+        if not t:
+            p.decompose()
+            continue
+        p.clear()
+        p.append(_ensure_sentence_ending(t))
+
+
+def _normalize_list_sentence_endings(soup: BeautifulSoup, min_words: int = 3) -> None:
+    """Mutates soup. Adds sentence endings to list items unless they're very short."""
+    for li in soup.find_all("li"):
+        t = li.get_text(" ", strip=True)
+        if not t:
+            li.decompose()
+            continue
+
+        if _word_count(t) >= min_words:
+            t = _ensure_sentence_ending(t)
+
+        li.clear()
+        li.append(t)
+
+
+def _normalize_table_sentence_endings(
+    soup: BeautifulSoup, short_cell_max_words: int = 10
+) -> None:
+    for tr in soup.find_all("tr"):
+        texts = [c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])]
+        texts = [t for t in texts if t]  # drop empty cells
+        if not texts:
+            continue
+
+        all_short = all(_word_count(t) <= short_cell_max_words for t in texts)
+
+        if all_short:
+            row = ", ".join(texts)
+        else:
+            row = " ".join(_ensure_sentence_ending(t) for t in texts)
+
+        tr.clear()
+        tr.append(_ensure_sentence_ending(row))
+
+
 def markdown_to_plaintext(value: Any) -> str:
     """
     Markdown -> plaintext for FK scoring.
@@ -158,27 +204,9 @@ def markdown_to_plaintext(value: Any) -> str:
     for tag in soup(["script", "style", "code", "pre"]):
         tag.decompose()
 
-    # Normalize list items into sentence-ish text
-    for li in soup.find_all("li"):
-        li_text = li.get_text(separator=" ", strip=True)
-        if _word_count(li_text) > 2:
-            li_text = _ensure_sentence_ending(li_text)
-
-        li.clear()
-        li.append(li_text)
-
-    # Normalize paragraphs to end with a period
-    for p in soup.find_all("p"):
-        p_text = p.get_text(separator=" ", strip=True)
-
-        if not p_text:
-            p.decompose()
-            continue
-
-        p_text = _ensure_sentence_ending(p_text)
-
-        p.clear()
-        p.append(p_text)
+    _normalize_list_sentence_endings(soup, min_words=3)
+    _normalize_paragraph_sentence_endings(soup)
+    _normalize_table_sentence_endings(soup, short_cell_max_words=10)
 
     plain = soup.get_text(separator=" ")
     plain = re.sub(r"\s+", " ", plain).strip()
