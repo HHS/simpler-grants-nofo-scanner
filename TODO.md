@@ -11,6 +11,10 @@
 
 # DONE
 
+- Clean up the FK score for these circumstances:
+  - table cells
+  - line breaks
+  - phone numbers and email addresses
 - fix "hardest" header
   - route back to "sorted" page from subsections page
 - hide basic information

@@ -86,6 +86,32 @@ MARKDOWN_EXTENSIONS: list[str] = ["extra", "sane_lists", "smarty", "nl2br"]
 MARKDOWN_EXTENSION_CONFIGS: dict = {}
 
 
+EMAIL_RE = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
+URL_RE = re.compile(r"\bhttps?://\S+|\bwww\.\S+\b", re.I)
+PHONE_RE = re.compile(
+    r"""
+    (?<!\w)                 # not preceded by a word char
+    (?:\+?1[\s.\-]*)?       # optional +1 / 1 with any separators
+    \(?\d{3}\)?             # area code with optional parens
+    [\s.\-]*                # optional separator(s)
+    \d{3}                   # prefix
+    [\s.\-]*                # optional separator(s)
+    \d{4}                   # line number
+    (?!\w)                  # not followed by a word char
+    """,
+    re.VERBOSE,
+)
+CFR_RE = re.compile(r"\b\d+\s*CFR\b[^.]*", re.I)
+
+
+def normalize_noise_tokens(text: str) -> str:
+    text = EMAIL_RE.sub(" email ", text)
+    text = URL_RE.sub(" url ", text)
+    text = PHONE_RE.sub(" phone ", text)
+    text = CFR_RE.sub(" citation ", text)
+    return text
+
+
 def _sanitize_markdown_links(markdown_text: str) -> str:
     schemes = "|".join(ALLOWED_SCHEMES)
     pattern = rf"\[([^\]]+)\]\(((?!({schemes}):)[^)]+)\)"
@@ -217,4 +243,6 @@ def markdown_to_plaintext(value: Any) -> str:
 
     plain = soup.get_text(separator=" ")
     plain = re.sub(r"\s+", " ", plain).strip()
+    plain = normalize_noise_tokens(plain)
+
     return plain

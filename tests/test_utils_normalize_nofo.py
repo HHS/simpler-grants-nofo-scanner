@@ -1,5 +1,3 @@
-import pytest
-
 from nofo_scanner.nofo_utils import normalize_nofo
 
 
