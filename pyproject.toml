@@ -13,14 +13,14 @@ markdown = "^3.10.2"
 bleach = "^6.3.0"
 fkscore = "^2.0.1"
 beautifulsoup4 = "^4.14.3"
-cachetools = "^6.2.4"
-gunicorn = "^23.0.0"
+cachetools = "^7.1.1"
+gunicorn = "^26.0.0"
 openai = "^2.36.0"
 python-dotenv = "^1.2.2"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.0.3"
-isort = "^7.0.0"
+isort = "^8.0.1"
 black = "^26.3.1"
 
 [tool.isort]
