@@ -37,7 +37,43 @@ This tool is meant for NOFO analysis only and does not allow users to save conte
 
 ## Running locally
 
-### 1. Install and run
+### 1. [Install `poetry`](https://python-poetry.org/docs/)
+
+`poetry` is a tool for dependency management and packaging in Python. It allows you to declare the libraries your project depends on and it will manage (install/update) them for you.
+
+<details>
+
+<summary>
+Updating dependencies
+</summary>
+
+#### Updating poetry dependencies
+
+Note: this is also not required for initial installation + booting up the app.
+
+```bash
+# check for outdated deps
+poetry show --outdated
+
+# update 1 package
+poetry update flask
+
+# reinstall deps from lockfile
+poetry install --no-root
+
+# update everything
+poetry update
+
+# update only nested dependencies
+poetry update --lock
+
+# inspect dependency tree for 1 dependency
+poetry show --tree martor
+```
+
+</details>
+
+### 2. Install and run
 
 ```bash
 poetry install
@@ -48,12 +84,23 @@ Then open: http://127.0.0.1:8001
 
 At this point, you will be able to upload a NOFO JSON file and see the NOFO overview page, but you can’t call the API or get AI analysis.
 
-### 2. Configure environment variables
+### 3. Configure environment variables
 
 Create a `.env` file (or copy `.env.example`). There are 2 variables you will need to set.
 
 - `NOFOS_API_BEARER_TOKEN`: Required for live NOFO lookup from the NOFO Builder
 - `OPENAI_API_KEY`: required for AI text analysis
+
+### 4. Running tests
+
+```bash
+poetry install
+poetry run test
+```
+
+The NOFO Scanner has a set of unit tests that verify internal functions work as intended.
+
+If any major changes to logic are being brought in, they should also include unit tests, as well as updating existing using tests that are affected.
 
 ## Notes
 
