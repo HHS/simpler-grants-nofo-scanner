@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 DEFAULT_PROMPT_KEY = "analyze_complexity"
-MAX_CUSTOM_PROMPT_CHAR_LENGTH = 1000
+MAX_CUSTOM_PROMPT_CHAR_LENGTH = 1200
 
 
 @dataclass(frozen=True)
@@ -31,6 +31,9 @@ PRESET_PROMPTS: dict[str, PromptOption] = {
         label="Suggest plain language alternatives for this section",
         prompt=(
             "Suggest simpler alternative phrases for this text. (h3: Suggested alternatives) "
+            "Try to keep text paragraphs and lists together, rather than breaking content into very short chucks. "
+            "Around 500 characters is a good-sized chunk, but longer or shorter chunks are also fine (try to follow how the original content is grouped). "
+            "For longer segments of text, try to limit the number of suggestions to 7, prioritizing high-complexity segments. "
             "Use a before/after table for simple side-by-side comparison. "
             "One table per change, and 1 content row per table. "
             "Add a concise explanation (<p>) of the improvement below each table, followed by a break tag (<br>). "

@@ -56,7 +56,7 @@ api_bearer_token = os.environ.get("NOFOS_API_BEARER_TOKEN")
 
 CACHE_MAXSIZE = 500
 CACHE_TTL_SECONDS = 60 * 60 * 24
-OPENAI_MODEL = "gpt-5-mini"
+OPENAI_MODEL = "gpt-5.4-mini"
 
 # nofo_uuid -> nofo dict, auto-expires after ttl seconds
 _NOFO_CACHE: TTLCache[str, dict[str, Any]] = TTLCache(
@@ -302,8 +302,7 @@ def subsection_query(nofo_uuid: str, subsection_html_id: str):
 
     def stream():
         with openai_client.responses.stream(
-            model=OPENAI_MODEL,
-            input=final_prompt,
+            model=OPENAI_MODEL, input=final_prompt, reasoning={"effort": "medium"}
         ) as response:
             for event in response:
                 if event.type == "response.output_text.delta":
